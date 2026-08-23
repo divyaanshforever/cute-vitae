@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="512"
+     height="512"
+     viewBox="0 0 100 100">
+
+  <!-- Face -->
+  <circle
+    cx="50"
+    cy="50"
+    r="45"
+    fill="#FAD100"
+    stroke="#111821"
+    stroke-width="3.5"/>
+
+  <!-- Eyes -->
+  <circle cx="35" cy="45" r="5" fill="#111821"/>
+  <circle cx="65" cy="45" r="5" fill="#111821"/>
+
+  <!-- Cheeks -->
+  <circle cx="28" cy="55" r="4" fill="#EA7D48"/>
+  <circle cx="72" cy="55" r="4" fill="#EA7D48"/>
+
+  <!-- Smile -->
+  <path
+    d="M45 58 Q50 63 55 58"
+    fill="none"
+    stroke="#111821"
+    stroke-width="3.5"
+    stroke-linecap="round"/>
+</svg>
