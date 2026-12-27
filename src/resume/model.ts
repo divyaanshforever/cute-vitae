@@ -1,0 +1,90 @@
+export const fields = {
+  Profile: [
+    'Full name',
+    'Professional title',
+    'Email',
+    'Phone',
+    'Location',
+    'Website',
+    'LinkedIn',
+    'GitHub',
+  ],
+  Summary: ['Summary'],
+  Experience: ['Job title', 'Company', 'Location', 'Employment type', 'Dates', 'Highlights'],
+  Education: ['Degree', 'School', 'Location', 'Dates', 'Details'],
+  Projects: ['Project name', 'Link', 'Dates', 'Details'],
+  Skills: ['Category', 'Skills'],
+  Certifications: ['Certificate', 'Issuer', 'Dates', 'Link'],
+  Languages: ['Language', 'Proficiency'],
+  Awards: ['Award', 'Organization', 'Dates', 'Details'],
+  Custom: ['Section name', 'Heading', 'Dates', 'Details'],
+} as const
+export type Kind = keyof typeof fields
+export const kinds = Object.keys(fields) as Kind[]
+export type Entry = { id: string; kind: Kind; values: Record<string, string> }
+export type Template = 'Classic' | 'Modern'
+export const colors = { Ink: '#24242c', Pine: '#155e55', Indigo: '#484998', Clay: '#984836' }
+export type Resume = { name: string; template: Template; color: keyof typeof colors; items: Entry[] }
+export type Draft = { schema: 2; id: string; revision: number; updated: number; doc: Resume }
+export function entry(kind: Kind, values: Record<string, string> = {}): Entry {
+  return { kind, values, id: crypto.randomUUID() }
+}
+export function blank(template: Template = 'Classic'): Resume {
+  return {
+    name: 'Untitled résumé',
+    template,
+    color: template === 'Classic' ? 'Ink' : 'Pine',
+    items: [entry('Profile')],
+  }
+}
+export function valid(d: Draft): boolean {
+  const doc = d?.doc
+  return (
+    d?.schema === 2 &&
+    typeof d.id === 'string' &&
+    Number.isSafeInteger(d.revision) &&
+    Number.isFinite(d.updated) &&
+    typeof doc?.name === 'string' &&
+    ['Classic', 'Modern'].includes(doc.template) &&
+    Object.hasOwn(colors, doc.color) &&
+    Array.isArray(doc.items) &&
+    doc.items[0]?.kind === 'Profile' &&
+    doc.items.every(
+      (i) =>
+        i &&
+        typeof i.id === 'string' &&
+        kinds.includes(i.kind) &&
+        i.values &&
+        typeof i.values === 'object' &&
+        Object.entries(i.values).every(
+          ([k, v]) => typeof v === 'string' && fields[i.kind].some((label) => label === k),
+        ),
+    ) &&
+    new Set(doc.items.map((i) => i.id)).size === doc.items.length
+  )
+}
+export function move(doc: Resume, id: string, step: number) {
+  const items = doc.items.slice(),
+    n = items.findIndex((i) => i.id === id)
+  if (n <= 0 || n + step <= 0 || n + step >= items.length) return doc
+  items.splice(n + step, 0, ...items.splice(n, 1))
+  return { ...doc, items }
+}
+export type History = { past: Resume[]; current: Resume; future: Resume[]; group?: string }
+export function change(h: History, current: Resume, group?: string): History {
+  return {
+    past: group && h.group === group ? h.past : [...h.past.slice(-79), h.current],
+    current,
+    future: [],
+    group,
+  }
+}
+export function travel(h: History, redo = false): History {
+  const from = redo ? h.future : h.past
+  if (!from.length) return h
+  return {
+    current: from.at(-1)!,
+    past: redo ? [...h.past, h.current] : from.slice(0, -1),
+    future: redo ? from.slice(0, -1) : [...h.future, h.current],
+  }
+}
