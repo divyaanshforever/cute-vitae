@@ -4,7 +4,7 @@
 
 A free résumé builder that runs in your browser. Start from scratch or import a file, edit sections directly on the page, and export a PDF without an account or watermark.
 
-[Quick start](#quick-start) · [Editing](#editing) · [Import and export](#import-and-export) · [Privacy](#privacy) · [Development](#development)
+**[Open Cute Vitae](https://cute-vitae.pages.dev/)** · [Start a résumé](https://cute-vitae.pages.dev/builder/) · [Quick start](#quick-start) · [Editing](#editing) · [Import and export](#import-and-export) · [Privacy](#privacy) · [Development](#development)
 
 ![Cute Vitae showing a live résumé beside the selected job’s editing panel](docs/screenshots/studio.png)
 
@@ -82,6 +82,12 @@ npm run test:e2e
 ```
 
 The suite covers editing, mobile layouts, file imports, draft recovery and conflicting saves. PDF generation and pagination checks run in Chromium.
+
+### Production deployments
+
+[GitHub Actions](https://github.com/divyaanshforever/cute-vitae/actions/workflows/checks.yml) tests every push and pull request. Only builds from `redesign/v2` can publish to [Cloudflare Pages](https://cute-vitae.pages.dev/). The deployment job uploads the tested files from `dist/` and skips superseded commits.
+
+The workflow uses two repository secrets, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs Cloudflare Pages edit access for the hosting account. Neither secret is needed for local development. To retry a deployment, run the workflow manually on `redesign/v2`.
 
 ### Project structure
 

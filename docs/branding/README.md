@@ -8,12 +8,4 @@ The split layout keeps the résumé and import action visible together. The gall
 
 Use the [banner](banner.svg) in the README and the [sun](../../public/favicon.svg) for the site icon. Keep the yellow, lavender and mint accents in the interface. Only the user’s chosen accent belongs on the printed résumé.
 
-## Suggested GitHub metadata
-
-**Description**
-A free, local-first résumé builder with a live editor, PDF and DOCX import, and printable templates. Built with React, Vite and TypeScript.
-
-**Topics**
-`resume-builder` `cv-builder` `local-first` `react` `typescript` `vite` `indexeddb`
-
-Add the homepage link once a deployment is available.
+[Live site](https://cute-vitae.pages.dev/) · [Résumé workspace](https://cute-vitae.pages.dev/builder/)
