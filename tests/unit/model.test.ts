@@ -1,5 +1,14 @@
 import { test, expect } from 'vitest'
-import { blank, change, travel, entry, move, valid, type History } from '../../src/resume/model'
+import {
+  blank,
+  change,
+  travel,
+  entry,
+  move,
+  moveSection,
+  valid,
+  type History,
+} from '../../src/resume/model'
 import { parse } from '../../src/imports/read'
 test('typing is one undo step, redo is discarded on branch', () => {
   const doc = blank(),
@@ -45,4 +54,19 @@ test('all supported field values survive both template layouts', async () => {
     for (const item of doc.items)
       for (const value of Object.values(item.values)) expect(html.split(value)).toHaveLength(2)
   }
+})
+test('whole sections move with their entries and custom headings stay independent', () => {
+  const doc = blank()
+  const [profile] = doc.items
+  const a = entry('Experience'),
+    b = entry('Experience'),
+    c = entry('Custom'),
+    d = entry('Custom')
+  doc.items.push(a, b, c, d)
+  const next = moveSection(doc, a.id, 1)
+  expect(next.items).toEqual([profile, c, a, b, d])
+  expect(moveSection(doc, c.id, 1).items).toEqual([profile, a, b, d, c])
+  expect(moveSection(doc, a.id, -1)).toBe(doc)
+  expect(moveSection(doc, profile.id, 1)).toBe(doc)
+  expect(doc.items).toEqual([profile, a, b, c, d])
 })

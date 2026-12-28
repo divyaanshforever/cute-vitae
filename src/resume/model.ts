@@ -88,3 +88,23 @@ export function travel(h: History, redo = false): History {
     future: redo ? from.slice(0, -1) : [...h.future, h.current],
   }
 }
+
+// Group adjacent entries the same way the printed section headings do.
+export function sections(doc: Resume) {
+  const groups: Entry[][] = []
+  for (const row of doc.items) {
+    const last = groups.at(-1)
+    if (last && row.kind !== 'Custom' && last[0].kind === row.kind) last.push(row)
+    else groups.push([row])
+  }
+  return groups
+}
+
+export function moveSection(doc: Resume, id: string, step: -1 | 1): Resume {
+  const groups = sections(doc)
+  const from = groups.findIndex((group) => group[0].id === id)
+  const to = from + step
+  if (from <= 0 || to <= 0 || to >= groups.length) return doc
+  groups.splice(to, 0, ...groups.splice(from, 1))
+  return { ...doc, items: groups.flat() }
+}

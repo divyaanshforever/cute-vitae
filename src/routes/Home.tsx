@@ -60,7 +60,7 @@ export function Home() {
           </div>
           <div className="art" aria-hidden="true">
             <div className="stack">
-              <Paper doc={example} />
+              <Paper links={false} doc={example} />
               <img src="/favicon.svg" alt="" />
               <span className="sticker">✓　PDF ready</span>
               <Star className="star" />

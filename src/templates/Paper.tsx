@@ -1,4 +1,6 @@
-import type { CSSProperties } from 'react'
+import { destination } from '../resume/validation'
+import { timing } from '../resume/dates'
+import { Fragment, type CSSProperties } from 'react'
 import { fields, colors, type Resume, type Entry } from '../resume/model'
 
 export const example: Resume = {
@@ -44,12 +46,30 @@ export const example: Resume = {
 export function hasData(item: Entry) {
   return Object.values(item.values).some((v) => v.trim())
 }
+function contact(field: string, value: string, interactive: boolean) {
+  const href = destination(field, value)
+  if (!href || !interactive) return value
+  const social = field === 'GitHub' || field === 'LinkedIn'
+  const label = social ? field + ' ↗' : value
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={social ? field + ' profile' : undefined}
+    >
+      {label}
+    </a>
+  )
+}
 export function Paper({
   doc,
   active,
   select,
+  links = true,
 }: {
   doc: Resume
+  links?: boolean
   active?: string
   select?: (id: string) => void
 }) {
@@ -67,11 +87,11 @@ export function Paper({
         )
         const title = kind === 'Custom' ? v.Heading : first === bodyKey ? '' : v[first]
         const subtitle = kind === 'Custom' || !second || second === bodyKey ? '' : v[second]
-        const meta = rest
-          .filter((k) => k !== bodyKey && k !== 'Dates')
-          .map((k) => v[k])
-          .filter(Boolean)
-          .join('  ·  ')
+        const meta = rest.filter((k) => k !== bodyKey && k !== 'Dates' && v[k]?.trim())
+        const duration =
+          v.Dates && ['Experience', 'Education', 'Projects'].includes(kind)
+            ? timing(v.Dates).duration
+            : undefined
         const heading = kind === 'Custom' ? v[first] || 'Additional information' : kind
         const profile = kind === 'Profile'
         const show = !profile && (kind === 'Custom' || rows[index - 1]?.kind !== kind)
@@ -82,11 +102,23 @@ export function Paper({
               {(title || v.Dates) && (
                 <div className="job">
                   <b>{title}</b>
-                  <span>{v.Dates}</span>
+                  <span>
+                    {v.Dates}
+                    {duration && ' · ' + duration}
+                  </span>
                 </div>
               )}
-              {subtitle && <div className="subtitle">{subtitle}</div>}
-              {meta && <div className="meta">{meta}</div>}
+              {subtitle && <div className="subtitle">{contact(second!, subtitle, links)}</div>}
+              {!!meta.length && (
+                <div className="meta">
+                  {meta.map((k, i) => (
+                    <Fragment key={k}>
+                      {i > 0 && '  ·  '}
+                      {contact(k, v[k], links)}
+                    </Fragment>
+                  ))}
+                </div>
+              )}
               {bodyKey && v[bodyKey] && <div className="prose">{v[bodyKey]}</div>}
               {!hasData(item) && select && (
                 <span className="placeholder">+ Add {profile ? 'your name' : kind.toLowerCase()}</span>
@@ -99,17 +131,16 @@ export function Paper({
           (profile ? 'profile ' : '') +
           (active === id ? 'selected ' : '') +
           (show ? 'first ' : '')
-        return select ? (
-          <button
-            key={id}
-            className={className}
-            aria-label={'Edit ' + kind + ' ' + (title || '')}
-            onClick={() => select(id)}
-          >
-            {content}
-          </button>
-        ) : (
-          <div key={id} className={className}>
+        return (
+          <div key={id} className={className + (select ? ' editable' : '')}>
+            {select && (
+              <button
+                type="button"
+                className="selectSection"
+                aria-label={'Edit ' + kind + ' ' + (title || '')}
+                onClick={() => select(id)}
+              />
+            )}
             {content}
           </div>
         )

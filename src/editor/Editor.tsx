@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { SectionOrder } from './SectionOrder'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Redo2,
   Undo2,
@@ -28,6 +29,8 @@ import {
 } from '../resume/model'
 import { save, Conflict } from '../storage/drafts'
 import { Paper, hasData } from '../templates/Paper'
+import { DateFields } from './DateFields'
+import { choice, choices, firstIssue, hints, issue } from '../resume/validation'
 import { Brand } from '../ui/Brand'
 
 export function Editor({ draft }: { draft: Draft }) {
@@ -60,7 +63,8 @@ export function Editor({ draft }: { draft: Draft }) {
     })
     queue.current = queued
   }
-  useEffect(() => {
+  // Mark the current revision as saving before the browser paints after undo or redo.
+  useLayoutEffect(() => {
     if (!saved.current.revision || saved.current.doc !== doc || dirty.current) persist(doc)
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty.current) {
@@ -77,7 +81,7 @@ export function Editor({ draft }: { draft: Draft }) {
   function endGroup() {
     setHistory((h) => ({ ...h, group: undefined }))
   }
-  function select(id: string) {
+  function select(id: string, field?: string) {
     setActive(id)
     setMobile(true)
     requestAnimationFrame(() => {
@@ -85,12 +89,17 @@ export function Editor({ draft }: { draft: Draft }) {
       if (!pane) return
       pane.scrollTop = 0
       if (matchMedia('(max-width:780px)').matches) window.scrollTo(0, 0)
-      pane.querySelector<HTMLElement>('input,textarea')?.focus({ preventScroll: true })
+      const control = field
+        ? pane.querySelector<HTMLElement>('[data-field="' + field + '"] :is(input,textarea,select)')
+        : pane.querySelector<HTMLElement>('input,textarea')
+      control?.focus({ preventScroll: !field })
     })
   }
   function closePanel() {
     setMobile(false)
-    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.desk .selected')?.focus())
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLButtonElement>('.desk .selected .selectSection')?.focus(),
+    )
   }
   function add(kind: Kind) {
     const existing = doc.items.find((i) => i.kind === kind)
@@ -106,6 +115,18 @@ export function Editor({ draft }: { draft: Draft }) {
     setHistory((h) => travel(h, redo))
   }
   const ready = doc.items.some(hasData)
+  const problem = firstIssue(doc)
+  function update(field: string, value: string, group?: string) {
+    edit(
+      {
+        ...doc,
+        items: doc.items.map((row) =>
+          row === item ? { ...row, values: { ...row.values, [field]: value } } : row,
+        ),
+      },
+      group,
+    )
+  }
   useEffect(() => {
     document.title = (doc.name || 'Résumé') + ' · Cute Vitae'
   }, [doc.name])
@@ -153,13 +174,24 @@ export function Editor({ draft }: { draft: Draft }) {
             {preview ? <ChevronLeft /> : <Eye />}
             {preview ? 'Edit' : 'Preview'}
           </button>
-          <button className="primary" disabled={!ready} onClick={() => window.print()}>
+          <button className="primary" disabled={!ready || !!problem} onClick={() => window.print()}>
             <Download /> Export PDF
           </button>
         </div>
       </header>
       <div className="status">
         <span role="status">{status}</span>
+        {problem && (
+          <button
+            className="fixField"
+            onClick={() => {
+              showPreview(false)
+              select(problem.item.id, problem.field)
+            }}
+          >
+            Fix {problem.item.kind} · {problem.field} to export
+          </button>
+        )}
         {status.startsWith('Save failed') && <button onClick={() => persist(doc)}>Retry</button>}
         {status.startsWith('Changed') && (
           <>
@@ -197,6 +229,7 @@ export function Editor({ draft }: { draft: Draft }) {
                   ))}
                 </select>
               </label>
+              <SectionOrder doc={doc} edit={edit} />
               <select
                 aria-label="Template"
                 value={doc.template}
@@ -244,32 +277,64 @@ export function Editor({ draft }: { draft: Draft }) {
               ))}
             </select>
             {fields[item.kind].map((field) => {
+              const key = item.id + field
+              const value = item.values[field] ?? ''
+              if (field === 'Dates')
+                return (
+                  <div data-field={field} key={key}>
+                    <DateFields value={value} onChange={(v) => update(field, v)} />
+                  </div>
+                )
+              const error = issue(field, value)
+              const options = choices[field]
               const attrs = {
-                value: item.values[field] ?? '',
+                'aria-label': field,
+                'aria-invalid': !!error,
+                'aria-describedby': error ? key.replaceAll(' ', '-') : undefined,
+                value,
                 onBlur: endGroup,
                 onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-                  edit(
-                    {
-                      ...doc,
-                      items: doc.items.map((row) =>
-                        row === item
-                          ? { ...row, values: { ...row.values, [field]: e.target.value } }
-                          : row,
-                      ),
-                    },
-                    item.id + field,
-                  ),
+                  update(field, e.target.value, key),
               }
               return (
-                <label key={item.id + field}>
-                  {field}
-                  {['Highlights', 'Summary', 'Skills', 'Details'].includes(field) ||
-                  attrs.value.includes('\n') ? (
-                    <textarea rows={5} {...attrs} />
-                  ) : (
-                    <input {...attrs} />
+                <div key={key} data-field={field}>
+                  <label>
+                    {field}
+                    {options ? (
+                      <select
+                        aria-label={field}
+                        aria-invalid={!!error}
+                        aria-describedby={attrs['aria-describedby']}
+                        value={choice(field, value) ?? value}
+                        onChange={(e) => update(field, e.target.value)}
+                      >
+                        <option value="">Not specified</option>
+                        {error && (
+                          <option disabled value={value}>
+                            Previous value: {value}
+                          </option>
+                        )}
+                        {options.map((o) => (
+                          <option key={o}>{o}</option>
+                        ))}
+                      </select>
+                    ) : ['Highlights', 'Summary', 'Skills', 'Details'].includes(field) ||
+                      value.includes('\n') ? (
+                      <textarea rows={5} {...attrs} />
+                    ) : (
+                      <input
+                        type={field === 'Email' ? 'email' : 'text'}
+                        placeholder={hints[field]}
+                        {...attrs}
+                      />
+                    )}
+                  </label>
+                  {error && (
+                    <div id={attrs['aria-describedby']} className="fieldError">
+                      {error}
+                    </div>
                   )}
-                </label>
+                </div>
               )
             })}
             {index > 0 && (

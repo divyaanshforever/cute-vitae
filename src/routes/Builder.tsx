@@ -87,7 +87,10 @@ export default function Builder() {
                     Use {t}
                     <ArrowUpRight />
                   </div>
-                  <Paper doc={{ ...example, template: t, color: t === 'Classic' ? 'Ink' : 'Pine' }} />
+                  <Paper
+                    links={false}
+                    doc={{ ...example, template: t, color: t === 'Classic' ? 'Ink' : 'Pine' }}
+                  />
                 </button>
               ))}
             </div>

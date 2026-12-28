@@ -1,3 +1,5 @@
+import { parseDates } from '../resume/dates'
+import { choice, destination } from '../resume/validation'
 import { entry, blank, fields, kinds, type Kind } from '../resume/model'
 export function parse(text: string) {
   const doc = blank()
@@ -30,19 +32,30 @@ export function parse(text: string) {
     const v = row.values
     const [first, second] = fields[row.kind]
     let key: string = first
-    if (row.kind === 'Profile') {
+    if (!v.Dates && fields[row.kind].some((field) => field === 'Dates') && parseDates(line))
+      key = 'Dates'
+    else if (row.kind === 'Experience' && choice('Employment type', line) && !v['Employment type'])
+      key = 'Employment type'
+    else if (row.kind === 'Profile') {
       key = /^\S+@\S+\.\S+$/.test(line)
         ? 'Email'
         : /^\+?[\d() .-]{7,}$/.test(line)
           ? 'Phone'
-          : /^https?:\/\//i.test(line)
-            ? 'Website'
-            : !v[first]
-              ? first
-              : !v['Professional title']
-                ? 'Professional title'
-                : 'Location'
+          : /^(?:https?:\/\/)?(?:www\.)?github\.com\//i.test(line)
+            ? 'GitHub'
+            : /^(?:https?:\/\/)?(?:www\.|[a-z]{2}\.)?linkedin\.com\//i.test(line)
+              ? 'LinkedIn'
+              : /^https?:\/\//i.test(line)
+                ? 'Website'
+                : !v[first]
+                  ? first
+                  : !v['Professional title']
+                    ? 'Professional title'
+                    : 'Location'
     } else if (row.kind === 'Skills' || row.kind === 'Summary') key = row.kind
+    else if (row.kind === 'Projects' && v[first])
+      key = !v.Link && destination('Link', line) ? 'Link' : 'Details'
+    else if (row.kind === 'Certifications' && !v.Link && destination('Link', line)) key = 'Link'
     else if (v[first])
       key =
         second && !v[second]
