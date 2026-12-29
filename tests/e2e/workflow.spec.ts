@@ -118,6 +118,7 @@ test('print after reload includes each field exactly once', async ({ page: p, br
   test.skip(browserName !== 'chromium', 'Browser PDF automation uses Chromium')
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
   await start(p)
+  await p.getByRole('button', { name: 'Switch to dark mode' }).click()
   await p.getByLabel('Website').fill('folio.example')
   await p.getByLabel('GitHub', { exact: true }).fill('@robin-test')
   await p.getByLabel('LinkedIn', { exact: true }).fill('linkedin.com/in/robin-test')
@@ -271,4 +272,175 @@ test('mobile section order supports undo, redo and reload', async ({ page: p }) 
   await saved(p)
   await p.reload()
   await expect(headings).toHaveText(['Education', 'Experience'])
+})
+test('Coach previews edits locally, accepts the chosen wording and supports undo', async ({
+  page: p,
+}) => {
+  await start(p)
+  await add(p, 'Experience')
+  const field = p.getByLabel('Highlights', { exact: true })
+  const original = 'Was responsible for managing 3 workshops.'
+  await field.fill(original)
+  await expect(field).toHaveValue(original)
+  await p.getByRole('button', { name: 'Coach', exact: true }).click()
+  await p.getByRole('button', { name: 'Next', exact: true }).click()
+  await p.getByRole('button', { name: 'Skip', exact: true }).click()
+  await p.getByText('Suggest wording', { exact: true }).click()
+  const wording = p.getByLabel('Suggested wording')
+  await expect(wording).toHaveValue('Managed 3 workshops.')
+  await wording.fill('Managed 3 design workshops.')
+  await expect(p.locator('.desk .paper')).toContainText(original)
+  await p.getByRole('button', { name: 'Fit', exact: true }).click()
+  await p.getByRole('button', { name: 'Coach', exact: true }).click()
+  await expect(wording).toHaveValue('Managed 3 design workshops.')
+  await p.getByText('Use suggestion').click()
+  await expect(field).toHaveValue('Managed 3 design workshops.')
+  await p.getByLabel('Undo').click()
+  await expect(field).toHaveValue(original)
+  await p.getByLabel('Redo').click()
+  await saved(p)
+  await p.reload()
+  await expect(p.locator('.desk .paper')).toContainText('Managed 3 design workshops.')
+})
+test('mobile Studio opens Coach and saves compact layout with undo', async ({ page: p }) => {
+  await p.setViewportSize({ width: 320, height: 700 })
+  await start(p)
+  await p.getByRole('button', { name: 'Coach', exact: true }).click()
+  await p.getByRole('textbox', { name: 'What role are you targeting?' }).fill('Designer')
+  await p.getByText('Next', { exact: true }).click()
+  await p.getByRole('textbox', { name: 'What’s your specialty?' }).fill('Accessible interfaces')
+  await p.getByText('Suggest wording').click()
+  await expect(p.getByLabel('Suggested wording')).toHaveValue('Designer · Accessible interfaces')
+  await p.getByText('Use suggestion').click()
+  await p.getByRole('button', { name: 'Done' }).click()
+  await p.getByRole('button', { name: 'Fit to page' }).click()
+  await expect(p.getByText('Fits on one page.')).toBeVisible()
+  await p.getByText('Use compact spacing').click()
+  await p.getByLabel('Undo').click()
+  await expect(p.getByText('Use compact spacing')).toBeVisible()
+  await p.getByLabel('Redo').click()
+  await expect(p.getByText('Restore spacing')).toBeVisible()
+  expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await saved(p)
+  await p.reload()
+  await expect(p.locator('.desk .paper.compact')).toContainText('Designer')
+})
+test('Fit measures a real A4 overflow and preserves every line in both PDF designs', async ({
+  page: p,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'PDF automation uses Chromium')
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  await start(p)
+  await add(p, 'Skills')
+  const skills = Array.from({ length: 46 }, (_, i) => 'Skill' + (100 + i))
+  await p.locator('[data-field="Skills"] textarea').fill(skills.join('\n'))
+  await p.getByRole('button', { name: 'Fit', exact: true }).click()
+  await p.evaluate(() => document.fonts.ready)
+  for (const layout of ['Classic', 'Modern']) {
+    await p.getByLabel('Template', { exact: true }).selectOption(layout)
+    await expect(p.getByText('Fit to one page')).toBeVisible()
+    const pdf = async () =>
+      getDocument({ data: new Uint8Array(await p.pdf({ preferCSSPageSize: true })) })
+    const before = await pdf()
+    expect((await before.promise).numPages).toBeGreaterThan(1)
+    await before.destroy()
+    await p.getByText('Fit to one page').click()
+    await expect(p.getByText('Fits on one page.')).toBeVisible()
+    const after = await pdf()
+    const doc = await after.promise
+    expect(doc.numPages).toBe(1)
+    const text = (await (await doc.getPage(1)).getTextContent()).items
+      .map((t) => ('str' in t ? t.str : ''))
+      .join('')
+      .replace(/\s/g, '')
+    for (const skill of skills) expect(text.split(skill)).toHaveLength(2)
+    await after.destroy()
+    await p.getByText('Restore spacing').click()
+  }
+})
+test('Coach turns website answers into an editable bullet and preserves surrounding lines', async ({
+  page: p,
+  browserName,
+}) => {
+  await start(p)
+  await add(p, 'Projects')
+  const details = p.getByLabel('Details', { exact: true })
+  const original = 'First line\n• I made a website for my college coding club.\nLast line'
+  await details.fill(original)
+  const button = (name: string) => p.getByRole('button', { name, exact: true })
+  await button('Coach').click()
+  await p.getByLabel('Line to improve').selectOption('1')
+  await button('Next').click()
+  await p.getByLabel('Which technologies did you use?').fill('React, TypeScript')
+  await button('Next').click()
+  await p.getByLabel('Who used it?').fill('200+ club members')
+  await button('Next').click()
+  await p.getByLabel('What changed for those users?').fill('Members could register online')
+  await button('Suggest wording').click()
+  const draft = p.getByLabel('Suggested wording')
+  const action = 'Built the college coding club’s website using React and TypeScript'
+  await expect(draft).toHaveValue(
+    action + ', reaching 200+ club members. Members could register online.',
+  )
+  await expect(p.locator('.desk .paper')).not.toContainText('200+')
+  await button('Result first').click()
+  await expect(draft).toHaveValue(
+    'Members could register online. ' + action + ', reaching 200+ club members.',
+  )
+  await button('Edit answers').click()
+  await button('Next').click()
+  await expect(p.getByLabel('Which technologies did you use?')).toHaveValue('React, TypeScript')
+  await button('Next').click()
+  await p.getByLabel('Who used it?').fill('150 members')
+  await button('Next').click()
+  await button('Suggest wording').click()
+  await button('Use suggestion').click()
+  await expect(details).toHaveValue(
+    'First line\n• ' + action + ', reaching 150 members. Members could register online.\nLast line',
+  )
+  await saved(p)
+  await p.reload()
+  for (const layout of ['Classic', 'Modern']) {
+    await p.getByLabel('Template', { exact: true }).selectOption(layout)
+    await expect(p.locator('.desk .paper')).toContainText('150 members')
+    if (browserName === 'chromium') {
+      const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+      const task = getDocument({ data: new Uint8Array(await p.pdf()) })
+      const doc = await task.promise
+      const text = (await (await doc.getPage(1)).getTextContent()).items
+        .map((t) => ('str' in t ? t.str : ''))
+        .join('')
+        .replace(/\s/g, '')
+      expect(text).toContain('150members')
+      expect(text).not.toMatch(/200\+|Writingcoach|Whousedit/)
+      await task.destroy()
+    }
+  }
+})
+test('the smiley switches themes across the static home, drafts and Studio without editing the résumé', async ({
+  page: p,
+}) => {
+  await p.goto('/')
+  const header = p.locator('header')
+  const toggle = (theme: string) => header.getByRole('button', { name: 'Switch to ' + theme + ' mode' })
+  await toggle('dark').press('Enter')
+  await expect(toggle('light')).toBeVisible()
+  await expect(p.locator('footer .moonLogo').first()).toBeVisible()
+  await p.getByText('Templates', { exact: true }).click()
+  await expect(toggle('light')).toBeVisible()
+  await p.getByRole('button', { name: /Use Modern/ }).click()
+  await p.getByLabel('Full name', { exact: true }).fill('Robin Test')
+  await saved(p)
+  await p.reload()
+  await expect(toggle('light')).toBeVisible()
+  await expect(p.locator('.desk .paper')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(p.locator('.panel')).toHaveCSS('background-color', 'rgb(37, 37, 34)')
+  await p.setViewportSize({ width: 320, height: 740 })
+  await toggle('light').click()
+  await expect(toggle('dark')).toBeVisible()
+  await expect(p.locator('.desk .paper')).toContainText('Robin Test')
+  expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await p.goto('/')
+  await expect(toggle('dark')).toBeVisible()
 })

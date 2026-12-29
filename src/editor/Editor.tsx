@@ -1,6 +1,13 @@
+import { Coach, type Wording } from './Coach'
+import { Fit } from './Fit'
 import { SectionOrder } from './SectionOrder'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
+  PenLine,
+  Sparkles,
+  Minimize2,
+  LockKeyhole,
+  PanelsTopLeft,
   Redo2,
   Undo2,
   ArrowDown,
@@ -39,6 +46,15 @@ export function Editor({ draft }: { draft: Draft }) {
   const [active, setActive] = useState(doc.items[0].id)
   const item = doc.items.find((i) => i.id === active) ?? doc.items[0]
   const index = doc.items.indexOf(item)
+  // Unaccepted wording lives only in this editing session, outside the saved résumé.
+  const [wording, setWording] = useState<Record<string, Wording>>({})
+  const [mode, setMode] = useState<'Edit' | 'Coach' | 'Fit'>('Edit')
+  function openMode(next: typeof mode) {
+    setMode(next)
+    setMobile(true)
+    if (panel.current) panel.current.scrollTop = 0
+    if (matchMedia('(max-width:780px)').matches) window.scrollTo(0, 0)
+  }
   const [preview, showPreview] = useState(false)
   const [mobile, setMobile] = useState(false)
   const [status, setStatus] = useState(draft.revision ? 'Saved on this device' : 'Saving…')
@@ -81,20 +97,26 @@ export function Editor({ draft }: { draft: Draft }) {
   function endGroup() {
     setHistory((h) => ({ ...h, group: undefined }))
   }
+  const [focusRequest, requestFocus] = useState<{ field?: string }>()
   function select(id: string, field?: string) {
+    setMode('Edit')
     setActive(id)
     setMobile(true)
-    requestAnimationFrame(() => {
-      const pane = panel.current
-      if (!pane) return
-      pane.scrollTop = 0
-      if (matchMedia('(max-width:780px)').matches) window.scrollTo(0, 0)
-      const control = field
-        ? pane.querySelector<HTMLElement>('[data-field="' + field + '"] :is(input,textarea,select)')
-        : pane.querySelector<HTMLElement>('input,textarea')
-      control?.focus({ preventScroll: !field })
-    })
+    requestFocus({ field })
   }
+  // Focus the mounted control before paint so a later click cannot be stolen.
+  useLayoutEffect(() => {
+    if (!focusRequest) return
+    const { field } = focusRequest
+    const pane = panel.current
+    if (!pane) return
+    pane.scrollTop = 0
+    if (matchMedia('(max-width:780px)').matches) window.scrollTo(0, 0)
+    const control = field
+      ? pane.querySelector<HTMLElement>('[data-field="' + field + '"] :is(input,textarea,select)')
+      : pane.querySelector<HTMLElement>('input,textarea')
+    control?.focus({ preventScroll: !field })
+  }, [focusRequest])
   function closePanel() {
     setMobile(false)
     requestAnimationFrame(() =>
@@ -180,7 +202,13 @@ export function Editor({ draft }: { draft: Draft }) {
         </div>
       </header>
       <div className="status">
-        <span role="status">{status}</span>
+        <small className="studioLabel">
+          <PanelsTopLeft /> Studio
+        </small>
+        <span role="status">
+          <LockKeyhole />
+          {status}
+        </span>
         {problem && (
           <button
             className="fixField"
@@ -230,6 +258,14 @@ export function Editor({ draft }: { draft: Draft }) {
                 </select>
               </label>
               <SectionOrder doc={doc} edit={edit} />
+              <button className="fitControl" onClick={() => openMode('Fit')}>
+                <Minimize2 />
+                Fit to page
+              </button>
+              <button className="mobileOnly coachControl" onClick={() => openMode('Coach')}>
+                <Sparkles />
+                Coach
+              </button>
               <select
                 aria-label="Template"
                 value={doc.template}
@@ -263,105 +299,147 @@ export function Editor({ draft }: { draft: Draft }) {
         {!preview && (
           <aside ref={panel} className="panel">
             <div className="row">
-              <small>Section editor</small>
+              <div className="studioModes" role="group" aria-label="Studio tools">
+                {(['Edit', 'Coach', 'Fit'] as const).map((name, i) => {
+                  const Icon = [PenLine, Sparkles, Minimize2][i]
+                  return (
+                    <button key={name} aria-pressed={mode === name} onClick={() => openMode(name)}>
+                      <Icon />
+                      {name}
+                    </button>
+                  )
+                })}
+              </div>
               <button className="mobileOnly" aria-label="Return to canvas" onClick={closePanel}>
                 <X />
               </button>
             </div>
-            <h2>{item.kind}</h2>
-            <select value={item.id} aria-label="Selected entry" onChange={(e) => select(e.target.value)}>
-              {doc.items.map((row, n) => (
-                <option key={row.id} value={row.id}>
-                  {n + 1}. {row.kind} {row.values[fields[row.kind][0]]?.slice(0, 25)}
-                </option>
-              ))}
-            </select>
-            {fields[item.kind].map((field) => {
-              const key = item.id + field
-              const value = item.values[field] ?? ''
-              if (field === 'Dates')
-                return (
-                  <div data-field={field} key={key}>
-                    <DateFields value={value} onChange={(v) => update(field, v)} />
-                  </div>
-                )
-              const error = issue(field, value)
-              const options = choices[field]
-              const attrs = {
-                'aria-label': field,
-                'aria-invalid': !!error,
-                'aria-describedby': error ? key.replaceAll(' ', '-') : undefined,
-                value,
-                onBlur: endGroup,
-                onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-                  update(field, e.target.value, key),
-              }
-              return (
-                <div key={key} data-field={field}>
-                  <label>
-                    {field}
-                    {options ? (
-                      <select
-                        aria-label={field}
-                        aria-invalid={!!error}
-                        aria-describedby={attrs['aria-describedby']}
-                        value={choice(field, value) ?? value}
-                        onChange={(e) => update(field, e.target.value)}
-                      >
-                        <option value="">Not specified</option>
-                        {error && (
-                          <option disabled value={value}>
-                            Previous value: {value}
-                          </option>
-                        )}
-                        {options.map((o) => (
-                          <option key={o}>{o}</option>
-                        ))}
-                      </select>
-                    ) : ['Highlights', 'Summary', 'Skills', 'Details'].includes(field) ||
-                      value.includes('\n') ? (
-                      <textarea rows={5} {...attrs} />
-                    ) : (
-                      <input
-                        type={field === 'Email' ? 'email' : 'text'}
-                        placeholder={hints[field]}
-                        {...attrs}
-                      />
+            {mode === 'Fit' ? (
+              <Fit doc={doc} edit={edit} />
+            ) : (
+              <>
+                <h2>{item.kind}</h2>
+                <select
+                  value={item.id}
+                  aria-label="Selected entry"
+                  onChange={(e) =>
+                    mode === 'Coach' ? setActive(e.target.value) : select(e.target.value)
+                  }
+                >
+                  {doc.items.map((row, n) => (
+                    <option key={row.id} value={row.id}>
+                      {n + 1}. {row.kind} {row.values[fields[row.kind][0]]?.slice(0, 25)}
+                    </option>
+                  ))}
+                </select>
+                {mode === 'Coach' ? (
+                  <Coach
+                    pending={wording[item.id]}
+                    revise={(draft) => setWording((prev) => ({ ...prev, [item.id]: draft }))}
+                    item={item}
+                    edit={(field) => select(item.id, field)}
+                    apply={(field, v) => {
+                      setWording((prev) => {
+                        const next = { ...prev }
+                        delete next[item.id]
+                        return next
+                      })
+                      update(field, v)
+                      select(item.id, field)
+                    }}
+                  />
+                ) : (
+                  <>
+                    {fields[item.kind].map((field) => {
+                      const key = item.id + field
+                      const value = item.values[field] ?? ''
+                      if (field === 'Dates')
+                        return (
+                          <div data-field={field} key={key}>
+                            <DateFields value={value} onChange={(v) => update(field, v)} />
+                          </div>
+                        )
+                      const error = issue(field, value)
+                      const options = choices[field]
+                      const attrs = {
+                        'aria-label': field,
+                        'aria-invalid': !!error,
+                        'aria-describedby': error ? key.replaceAll(' ', '-') : undefined,
+                        value,
+                        onBlur: endGroup,
+                        onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+                          update(field, e.target.value, key),
+                      }
+                      return (
+                        <div key={key} data-field={field}>
+                          <label>
+                            {field}
+                            {options ? (
+                              <select
+                                aria-label={field}
+                                aria-invalid={!!error}
+                                aria-describedby={attrs['aria-describedby']}
+                                value={choice(field, value) ?? value}
+                                onChange={(e) => update(field, e.target.value)}
+                              >
+                                <option value="">Not specified</option>
+                                {error && (
+                                  <option disabled value={value}>
+                                    Previous value: {value}
+                                  </option>
+                                )}
+                                {options.map((o) => (
+                                  <option key={o}>{o}</option>
+                                ))}
+                              </select>
+                            ) : ['Highlights', 'Summary', 'Skills', 'Details'].includes(field) ||
+                              value.includes('\n') ? (
+                              <textarea rows={5} {...attrs} />
+                            ) : (
+                              <input
+                                type={field === 'Email' ? 'email' : 'text'}
+                                placeholder={hints[field]}
+                                {...attrs}
+                              />
+                            )}
+                          </label>
+                          {error && (
+                            <div id={attrs['aria-describedby']} className="fieldError">
+                              {error}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                    {index > 0 && (
+                      <div className="row manage">
+                        <button
+                          disabled={index === 1}
+                          aria-label="Move up"
+                          onClick={() => edit(move(doc, item.id, -1))}
+                        >
+                          <ArrowUp />
+                        </button>
+                        <button
+                          disabled={index === doc.items.length - 1}
+                          aria-label="Move down"
+                          onClick={() => edit(move(doc, item.id, 1))}
+                        >
+                          <ArrowDown />
+                        </button>
+                        <button
+                          onClick={() => {
+                            edit({ ...doc, items: doc.items.filter((r) => r !== item) })
+                            setActive(doc.items[index - 1].id)
+                          }}
+                        >
+                          <Trash2 /> Remove
+                        </button>
+                      </div>
                     )}
-                  </label>
-                  {error && (
-                    <div id={attrs['aria-describedby']} className="fieldError">
-                      {error}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-            {index > 0 && (
-              <div className="row manage">
-                <button
-                  disabled={index === 1}
-                  aria-label="Move up"
-                  onClick={() => edit(move(doc, item.id, -1))}
-                >
-                  <ArrowUp />
-                </button>
-                <button
-                  disabled={index === doc.items.length - 1}
-                  aria-label="Move down"
-                  onClick={() => edit(move(doc, item.id, 1))}
-                >
-                  <ArrowDown />
-                </button>
-                <button
-                  onClick={() => {
-                    edit({ ...doc, items: doc.items.filter((r) => r !== item) })
-                    setActive(doc.items[index - 1].id)
-                  }}
-                >
-                  <Trash2 /> Remove
-                </button>
-              </div>
+                  </>
+                )}
+              </>
             )}
             <button className="primary mobileOnly" onClick={closePanel}>
               Done

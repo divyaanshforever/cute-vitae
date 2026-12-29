@@ -8,6 +8,17 @@
       content="Build your résumé for free. Edit locally, import your existing draft and print a clean PDF without signing up."
     />
     <link rel="icon" href="/favicon.svg" />
+    <script>
+      // Restore the palette before the first paint, including on the static homepage.
+      try {
+        document.documentElement.toggleAttribute(
+          'data-dark',
+          localStorage.getItem('cute-vitae-v2-theme') === 'dark',
+        )
+      } catch {
+        // Storage may be disabled. The switch still works for this page.
+      }
+    </script>
     <title>Cute Vitae — Free résumé builder</title>
   </head>
   <body style="margin: 0">

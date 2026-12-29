@@ -70,3 +70,11 @@ test('whole sections move with their entries and custom headings stay independen
   expect(moveSection(doc, profile.id, 1)).toBe(doc)
   expect(doc.items).toEqual([profile, a, b, c, d])
 })
+
+test('older drafts and both page spacings validate without silently accepting bad values', () => {
+  const draft = { schema: 2 as const, id: 'fictional', revision: 1, updated: 1, doc: blank() }
+  expect(valid(draft)).toBe(true)
+  for (const compact of [true, false])
+    expect(valid({ ...draft, doc: { ...draft.doc, compact } })).toBe(true)
+  expect(valid({ ...draft, doc: { ...draft.doc, compact: 'false' as unknown as boolean } })).toBe(false)
+})

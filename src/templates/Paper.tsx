@@ -1,3 +1,4 @@
+import { PenLine } from 'lucide-react'
 import { destination } from '../resume/validation'
 import { timing } from '../resume/dates'
 import { Fragment, type CSSProperties } from 'react'
@@ -76,7 +77,7 @@ export function Paper({
   const rows = doc.items.filter((i) => select || hasData(i))
   return (
     <article
-      className={'paper ' + doc.template}
+      className={'paper ' + doc.template + (doc.compact ? ' compact' : '')}
       style={{ '--accent': colors[doc.color] } as CSSProperties}
     >
       {rows.map((item, index) => {
@@ -139,7 +140,9 @@ export function Paper({
                 className="selectSection"
                 aria-label={'Edit ' + kind + ' ' + (title || '')}
                 onClick={() => select(id)}
-              />
+              >
+                {active === id && <PenLine aria-hidden="true" />}
+              </button>
             )}
             {content}
           </div>

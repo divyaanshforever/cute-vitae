@@ -1,8 +1,17 @@
 export function Brand() {
   return (
-    <a className="brand" href="/" aria-label="Cute Vitae home">
-      <img alt="" src="/favicon.svg" />
-      cute vitae
-    </a>
+    <div className="brand">
+      <button type="button" className="themeToggle">
+        <img className="sunLogo" src="/favicon.svg" alt="" />
+        <img className="moonLogo" src="/moon.svg" alt="" />
+        <span className="themeHint">
+          <span className="sunLogo">Switch to dark mode</span>
+          <span className="moonLogo">Switch to light mode</span>
+        </span>
+      </button>
+      <a href="/" aria-label="Cute Vitae home">
+        cute vitae
+      </a>
+    </div>
   )
 }

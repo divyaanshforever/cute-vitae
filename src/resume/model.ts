@@ -24,7 +24,13 @@ export const kinds = Object.keys(fields) as Kind[]
 export type Entry = { id: string; kind: Kind; values: Record<string, string> }
 export type Template = 'Classic' | 'Modern'
 export const colors = { Ink: '#24242c', Pine: '#155e55', Indigo: '#484998', Clay: '#984836' }
-export type Resume = { name: string; template: Template; color: keyof typeof colors; items: Entry[] }
+export type Resume = {
+  compact?: boolean
+  name: string
+  template: Template
+  color: keyof typeof colors
+  items: Entry[]
+}
 export type Draft = { schema: 2; id: string; revision: number; updated: number; doc: Resume }
 export function entry(kind: Kind, values: Record<string, string> = {}): Entry {
   return { kind, values, id: crypto.randomUUID() }
@@ -46,6 +52,7 @@ export function valid(d: Draft): boolean {
     Number.isFinite(d.updated) &&
     typeof doc?.name === 'string' &&
     ['Classic', 'Modern'].includes(doc.template) &&
+    (doc.compact === undefined || typeof doc.compact === 'boolean') &&
     Object.hasOwn(colors, doc.color) &&
     Array.isArray(doc.items) &&
     doc.items[0]?.kind === 'Profile' &&
