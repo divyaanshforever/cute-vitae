@@ -726,7 +726,7 @@ footer {
   margin-top: 5px;
   font-weight: 400;
 }
-.panel .period {
+.period {
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -750,12 +750,12 @@ footer {
 .period .datePair select {
   padding: 10px 5px;
 }
-.panel .ongoing {
+.period .ongoing {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.panel .ongoing input {
+.period .ongoing input {
   width: 17px;
   height: 17px;
   accent-color: var(--ink);

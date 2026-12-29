@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Trash2, FilePlus2, Upload, PanelsTopLeft, ArrowUpRight, ChevronLeft } from 'lucide-react'
+import { Discover } from './Discover'
+import { insertEntries } from '../resume/discovery'
+import {
+  Compass,
+  Trash2,
+  FilePlus2,
+  Upload,
+  PanelsTopLeft,
+  ArrowUpRight,
+  ChevronLeft,
+} from 'lucide-react'
 import { Brand } from '../ui/Brand'
 import { blank, type Resume, type Draft } from '../resume/model'
 import { list, remove } from '../storage/drafts'
@@ -7,6 +17,7 @@ import { Editor } from '../editor/Editor'
 import { example, Paper } from '../templates/Paper'
 import { Review } from '../imports/Review'
 export default function Builder() {
+  const [discover, setDiscover] = useState(false)
   const [draft, open] = useState<Draft>(),
     [drafts, set] = useState<Draft[]>(),
     [warning, warn] = useState('')
@@ -47,6 +58,13 @@ export default function Builder() {
   }
   if (!drafts) return <p role="status">Opening drafts…</p>
   if (draft) return <Editor draft={draft} />
+  if (discover)
+    return (
+      <Discover
+        onExit={() => setDiscover(false)}
+        onAdd={(rows) => start(insertEntries(blank(), rows))}
+      />
+    )
   const choices = [
     { label: 'Start fresh', note: 'Open a blank résumé', Icon: FilePlus2, action: () => start(blank()) },
     {
@@ -111,6 +129,14 @@ export default function Builder() {
                 </button>
               ))}
             </div>
+            <button className="discoverLaunch" onClick={() => setDiscover(true)}>
+              <Compass />
+              <span>
+                <b>Discover experience</b>Turn club activities, projects and volunteering into résumé
+                entries.
+              </span>
+              <ArrowUpRight />
+            </button>
             <section className="drafts">
               <h2>Your drafts</h2>
               <p>

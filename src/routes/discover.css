@@ -1,0 +1,310 @@
+.discover main {
+  width: min(94%, 990px);
+  margin: 8px auto 48px;
+}
+.discoverHero,
+.discoverLaunch {
+  background: #ffdc68;
+  color: #211f1b;
+  border: 1.5px solid #211f1b;
+  border-radius: 21px;
+  box-shadow: 0 3px #211f1b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.discoverLaunch {
+  margin-top: 28px;
+  width: 100%;
+  padding: 18px 24px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 450;
+}
+.discoverLaunch:enabled:hover {
+  background: #ffdf77;
+}
+.discoverLaunch span {
+  flex: 1;
+}
+.discoverLaunch b {
+  display: block;
+  font: 750 21px var(--display);
+  letter-spacing: -0.6px;
+}
+.discoverLaunch svg.lucide:first-child {
+  width: 34px;
+  height: 34px;
+}
+.studioNav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.editor .studioNav button {
+  text-decoration: none;
+  padding: 6px 12px;
+  background: var(--gold);
+  color: #211f1b;
+  border-radius: 25px;
+  font-size: 13px;
+}
+.editor .studioNav button:hover {
+  background: #ffdf78;
+}
+.discoverHero {
+  padding: 27px 4%;
+}
+.discoverHero small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.discoverHero h1 {
+  font-size: clamp(32px, 5vw, 50px);
+  margin: 8px 0;
+  outline: none;
+}
+.discoverHero p {
+  margin: 0;
+  color: inherit;
+}
+.discoverArt {
+  position: relative;
+  width: 180px;
+  height: 117px;
+  flex: none;
+}
+.discoverArt div {
+  position: absolute;
+  right: 23px;
+  top: 5px;
+  width: 82px;
+  height: 100px;
+  transform: rotate(12deg);
+  border-radius: 7px;
+  border: 2px solid;
+  background: #fffaf0;
+  box-shadow:
+    7px 5px #bdadf6,
+    7px 5px 0 2px;
+}
+.discoverArt div:after {
+  content: '';
+  position: absolute;
+  inset: 17px 12px;
+  background: repeating-linear-gradient(#211f1b 0 2px, transparent 2px 13px);
+}
+.discoverArt img {
+  position: absolute;
+  width: 100px;
+  bottom: -4px;
+  left: 8px;
+  transform: rotate(-9deg);
+}
+.discoverArt span {
+  position: absolute;
+  right: -14px;
+  top: -10px;
+  font-size: 40px;
+}
+.activityGrid,
+.storyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+  align-items: stretch;
+}
+.activityGrid button,
+.storyCard {
+  border-radius: 19px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 23px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.activityGrid button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  gap: 6px;
+}
+.activityGrid button:enabled:hover {
+  background: var(--surface);
+  border-color: var(--ink);
+  box-shadow: 0 3px var(--ink);
+  transform: translateY(-2px);
+}
+.activityGrid strong,
+.storyCard h2 {
+  font: 750 24px/1.1 var(--display);
+  letter-spacing: -0.7px;
+  margin: 8px 0;
+}
+.activityGrid button > span:last-child,
+.storyCard p,
+.storyPrivacy {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
+  margin: 5px 0;
+}
+.activityGrid .row svg:first-child {
+  background: #ffea9d;
+  color: #211f1b;
+  width: 43px;
+  height: 43px;
+  padding: 10px;
+  border-radius: 14px;
+}
+.activityGrid button:nth-child(3n + 2) .row svg:first-child {
+  background: #ded6ff;
+}
+.activityGrid button:nth-child(3n + 3) .row svg:first-child {
+  background: #c9edbc;
+}
+.storyGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.storyGrid.reviewing {
+  grid-template-columns: minmax(0, 590px);
+  justify-content: center;
+}
+.storyCard label {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  margin: 16px 0;
+}
+.storyCard :is(input, select, textarea) {
+  margin-top: 5px;
+  font-weight: 400;
+  font-size: 16px;
+}
+.storyCounts,
+.storyButtons,
+.storyChips {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.storyCounts {
+  align-items: flex-end;
+}
+.storyCounts label {
+  flex: 1;
+  min-width: 110px;
+  margin: 0;
+}
+.storyChips {
+  margin: 12px 0;
+}
+.storyChips button {
+  font-size: 13px;
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  border-radius: 24px;
+}
+.storyChips button[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--ink);
+}
+.storyChips svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.storyDraft .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.localTag {
+  font-size: 12px;
+  color: #13553f;
+  background: #daf4e5;
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-weight: 700;
+}
+.storyCopy {
+  font-size: 18px;
+  border-left: 4px solid var(--gold);
+  padding: 6px 0 6px 15px;
+  line-height: 1.55;
+  margin: 22px 0;
+}
+.storyCard .primary {
+  margin: 9px 0;
+}
+.storyPrivacy {
+  text-align: center;
+  margin-top: 21px;
+  font-size: 13px;
+}
+@media (max-width: 780px) {
+  .activityGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .storyGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .discoverArt {
+    display: none;
+  }
+  .discover main {
+    width: 91%;
+  }
+  .discoverHero,
+  .activityGrid button,
+  .storyCard {
+    padding: 19px;
+  }
+  .discoverLaunch {
+    padding: 16px;
+    gap: 12px;
+  }
+  .storyChips button,
+  .editor .studioNav button {
+    min-height: 44px;
+  }
+  .editor .studioNav {
+    gap: 7px;
+  }
+}
+@media (max-width: 520px) {
+  .studioNav .studioLabel {
+    display: none;
+  }
+  .activityGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .activityGrid button {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    gap: 3px 12px;
+  }
+  .activityGrid .row {
+    grid-row: span 2;
+    align-self: center;
+  }
+  .activityGrid .row svg:last-child {
+    display: none;
+  }
+  .activityGrid strong {
+    font-size: 20px;
+    margin: 0;
+  }
+  .discover header button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .storyButtons button {
+    font-size: 14px;
+  }
+}

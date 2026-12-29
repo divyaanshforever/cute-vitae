@@ -1,3 +1,5 @@
+import { Discover } from '../routes/Discover'
+import { insertEntries } from '../resume/discovery'
 import { Coach, type Wording } from './Coach'
 import { Fit } from './Fit'
 import { SectionOrder } from './SectionOrder'
@@ -8,6 +10,7 @@ import {
   Minimize2,
   LockKeyhole,
   PanelsTopLeft,
+  Compass,
   Redo2,
   Undo2,
   ArrowDown,
@@ -55,6 +58,7 @@ export function Editor({ draft }: { draft: Draft }) {
     if (panel.current) panel.current.scrollTop = 0
     if (matchMedia('(max-width:780px)').matches) window.scrollTo(0, 0)
   }
+  const [discover, setDiscover] = useState(false)
   const [preview, showPreview] = useState(false)
   const [mobile, setMobile] = useState(false)
   const [status, setStatus] = useState(draft.revision ? 'Saved on this device' : 'Saving…')
@@ -127,10 +131,7 @@ export function Editor({ draft }: { draft: Draft }) {
     const existing = doc.items.find((i) => i.kind === kind)
     if (existing && (kind === 'Profile' || kind === 'Summary')) return select(existing.id)
     const row = entry(kind)
-    const items = doc.items.slice()
-    const last = items.findLastIndex((i) => i.kind === kind)
-    items.splice(last < 0 ? items.length : last + 1, 0, row)
-    edit({ ...doc, items })
+    edit(insertEntries(doc, [row]))
     select(row.id)
   }
   function undo(redo = false) {
@@ -152,6 +153,18 @@ export function Editor({ draft }: { draft: Draft }) {
   useEffect(() => {
     document.title = (doc.name || 'Résumé') + ' · Cute Vitae'
   }, [doc.name])
+  if (discover)
+    return (
+      <Discover
+        fromStudio
+        onExit={() => setDiscover(false)}
+        onAdd={(rows) => {
+          edit(insertEntries(doc, rows))
+          setDiscover(false)
+          select(rows[0].id)
+        }}
+      />
+    )
   return (
     <div
       className={'editor' + (preview ? ' preview' : '') + (mobile ? ' editing' : '')}
@@ -202,9 +215,17 @@ export function Editor({ draft }: { draft: Draft }) {
         </div>
       </header>
       <div className="status">
-        <small className="studioLabel">
-          <PanelsTopLeft /> Studio
-        </small>
+        <div className="studioNav">
+          <small className="studioLabel">
+            <PanelsTopLeft /> Studio
+          </small>
+          {!preview && (
+            <button onClick={() => setDiscover(true)}>
+              <Compass />
+              Discover
+            </button>
+          )}
+        </div>
         <span role="status">
           <LockKeyhole />
           {status}
