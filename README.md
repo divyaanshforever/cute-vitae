@@ -83,11 +83,11 @@ npm run test:e2e
 
 The suite covers editing, mobile layouts, file imports, draft recovery and conflicting saves. PDF generation and pagination checks run in Chromium.
 
-### Checks and hosting
+### Checks and deployment
 
-[GitHub Actions](https://github.com/divyaanshforever/cute-vitae/actions/workflows/checks.yml) runs unit tests, builds the app and checks the browser workflows on every push and pull request. The workflow requires no hosting credentials.
+[GitHub Actions](https://github.com/divyaanshforever/cute-vitae/actions/workflows/checks.yml) runs unit tests, builds the app and runs browser tests on pushes and pull requests. After checks pass on `redesign/v2`, the deployment job publishes the tested `dist/` files to [Cloudflare Pages](https://cute-vitae.pages.dev/). Pull requests and other branches never publish to production.
 
-For Cloudflare Pages, use `redesign/v2` as the production branch, run `npm run build` from the repository root with Node.js 24 and publish `dist/`. Cloudflare runs its build independently of GitHub Actions.
+The publish step uses the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs Cloudflare Pages edit access for the hosting account. To retry the latest deployment, run the workflow manually on `redesign/v2`. The workflow skips superseded commits.
 
 ### Project structure
 

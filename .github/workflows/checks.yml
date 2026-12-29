@@ -1,4 +1,4 @@
-name: Verify Cute Vitae
+name: Verify and deploy Cute Vitae
 
 on:
   push:
@@ -25,3 +25,57 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+      - name: Save the tested site
+        if: github.ref == 'refs/heads/redesign/v2' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
+  deploy:
+    needs: verify
+    if: github.repository == 'divyaanshforever/cute-vitae' && github.ref == 'refs/heads/redesign/v2' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: cute-vitae-pages-production
+      cancel-in-progress: false
+    steps:
+      - name: Check the branch tip to prevent an older run replacing a newer release
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/redesign/v2" --jq .object.sha)
+          if [ "$head_sha" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping an outdated build." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: steps.tip.outputs.current == 'true'
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.tip.outputs.current == 'true'
+        with:
+          name: site
+          path: dist
+      - name: Install the Cloudflare CLI
+        if: steps.tip.outputs.current == 'true'
+        run: npm install --prefix "$RUNNER_TEMP/pages-cli" --no-audit --no-fund wrangler@4.177.0
+      - name: Publish to Cloudflare Pages
+        if: steps.tip.outputs.current == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Add CLOUDFLARE_API_TOKEN in GitHub Actions secrets, then rerun this job}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID}"
+          "$RUNNER_TEMP/pages-cli/node_modules/.bin/wrangler" pages deploy dist \
+            --project-name cute-vitae --branch "$GITHUB_REF_NAME" --commit-hash "$GITHUB_SHA"
+          echo "[Open Cute Vitae](https://cute-vitae.pages.dev/)" >> "$GITHUB_STEP_SUMMARY"
