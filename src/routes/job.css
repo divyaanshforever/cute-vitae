@@ -1,0 +1,108 @@
+.versions .jobLink,
+.versions .jobLaunch,
+.jobTools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.versions .jobLink,
+.versions .jobLaunch {
+  align-self: flex-start;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--gold) 16%, var(--surface));
+}
+.versions .jobLink {
+  margin: -9px 0 18px;
+}
+.versions .jobLaunch {
+  margin: 20px 0 4px;
+}
+.jobPanel,
+.jobReview {
+  margin: 20px 0;
+  padding: 18px;
+  background: var(--bg);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+.jobReview {
+  border: none;
+  background: color-mix(in srgb, var(--gold) 26%, var(--surface));
+}
+.versions textarea {
+  margin-top: 9px;
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 400;
+  display: block;
+}
+.jobTools,
+.jobTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.jobTools {
+  justify-content: space-between;
+}
+.jobTools button.primary {
+  padding: 10px 15px;
+}
+.jobTags {
+  margin-top: -12px;
+}
+.jobTags span {
+  background: color-mix(in srgb, #a48afc 24%, var(--surface));
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.jobReview p,
+.jobPanel p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+@media (max-width: 520px) {
+  .jobPanel {
+    padding: 12px;
+  }
+  .jobTools button.primary {
+    padding: 8px 10px;
+  }
+}
+.versions form.jobForm {
+  max-width: 990px;
+}
+
+.jobColumns > div {
+  min-width: 0;
+}
+@media (min-width: 881px) {
+  .jobColumns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 30px;
+  }
+  .jobColumns .vGrid {
+    gap: 10px;
+  }
+  .jobColumns .jobPanel textarea {
+    min-height: 240px;
+  }
+  .jobColumns label {
+    margin: 15px 0;
+  }
+  .jobForm .vActions {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    justify-content: flex-end;
+  }
+}

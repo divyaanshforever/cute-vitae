@@ -1,9 +1,11 @@
+import { JobFields } from './JobFields'
 import { useState } from 'react'
 import {
   ArrowLeft,
   ArrowUpRight,
   Copy,
   Columns2,
+  FileText,
   Layers,
   Plus,
   Trash2,
@@ -25,7 +27,7 @@ function details(d: Draft) {
 const url = (d: Draft) => '/builder?id=' + encodeURIComponent(d.id)
 const date = (d: Draft) =>
   new Date(d.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-type View = { mode: 'new' | 'compare' | 'rename'; draft: Draft }
+type View = { mode: 'compare'; draft: Draft } | { mode: 'new' | 'rename' | 'job'; draft: Draft }
 
 export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft }) {
   const master = drafts.find((d) => d.id === initial.version?.masterId) ?? initial
@@ -140,6 +142,10 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
                 </div>
                 <h3>{title(d)}</h3>
                 <p>{details(d)}</p>
+                <button className="jobLink" onClick={() => show({ mode: 'job', draft: d })}>
+                  <FileText />
+                  {d.version?.job ? 'View job description' : 'Add job description'}
+                </button>
                 <div className="vActions">
                   <a className="primary" href={url(d)}>
                     Edit version <ArrowUpRight />
@@ -160,7 +166,7 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
             ))}
           </div>
         </>
-      ) : current && view.mode === 'compare' ? (
+      ) : view.mode === 'compare' && current ? (
         <>
           <div className="row">
             <div>
@@ -212,84 +218,35 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
           ))}
         </>
       ) : (
+        view.mode !== 'compare' &&
         current && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              const fields = new FormData(e.currentTarget)
-              const value = (key: string) => String(fields.get(key) ?? '').trim()
+          <JobFields
+            mode={view.mode}
+            initial={view.mode === 'new' ? undefined : current.version}
+            busy={busy}
+            name={title(current)}
+            duplicate={current !== master}
+            onCancel={() => show()}
+            onSave={(data, name) =>
               void write(async () => {
-                if (view.mode === 'rename' && current.version) {
+                if (view.mode !== 'new' && current.version) {
                   const updated = await save({
                     ...current,
-                    doc: { ...current.doc, name: value('name') || title(current) },
-                    version: { ...current.version, company: value('company'), role: value('role') },
+                    doc:
+                      view.mode === 'rename'
+                        ? { ...current.doc, name: name || title(current) }
+                        : current.doc,
+                    version: { ...current.version, ...data },
                   })
                   setCopies(copies.map((d) => (d.id === updated.id ? updated : d)))
                   show()
                 } else {
-                  const created = await createVersion(
-                    current,
-                    value('name'),
-                    value('company'),
-                    value('role'),
-                  )
+                  const created = await createVersion(current, name, data.company, data.role, data.job)
                   location.assign(url(created))
                 }
               })
-            }}
-          >
-            <small>{view.mode === 'rename' ? 'Application details' : 'Independent copy'}</small>
-            <h1>
-              {view.mode === 'rename'
-                ? 'Rename version'
-                : current === master
-                  ? 'New version'
-                  : 'Duplicate version'}
-            </h1>
-            <p>
-              {view.mode === 'rename'
-                ? 'These details stay off your exported résumé.'
-                : 'Start with a copy of “' +
-                  title(current) +
-                  '”. Changes you make in Studio stay in this version.'}
-            </p>
-            <div className="vGrid">
-              <label>
-                Company
-                <input
-                  name="company"
-                  placeholder="e.g. Orbit"
-                  defaultValue={view.mode === 'rename' ? current.version?.company : ''}
-                />
-              </label>
-              <label>
-                Role
-                <input
-                  name="role"
-                  placeholder="e.g. Product Designer"
-                  defaultValue={view.mode === 'rename' ? current.version?.role : ''}
-                />
-              </label>
-            </div>
-            <label>
-              Version name
-              <input
-                name="name"
-                placeholder="Use role and company"
-                defaultValue={view.mode === 'rename' ? title(current) : ''}
-              />
-            </label>
-            <div className="vActions">
-              <button className="primary" disabled={busy}>
-                {view.mode === 'rename' ? 'Save changes' : 'Create & edit'}
-                <ArrowUpRight />
-              </button>
-              <button type="button" disabled={busy} onClick={() => show()}>
-                Cancel
-              </button>
-            </div>
-          </form>
+            }
+          />
         )
       )}
     </section>

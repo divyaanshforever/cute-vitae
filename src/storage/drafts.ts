@@ -1,3 +1,4 @@
+import type { Job } from '../resume/jobs'
 import { copyVersion } from '../resume/versions'
 import { openDB } from 'idb'
 import { valid, type Draft } from '../resume/model'
@@ -40,7 +41,13 @@ export async function save(d: Draft) {
   }
 }
 export class HasVersions extends Error {}
-export async function createVersion(source: Draft, name: string, company: string, role: string) {
+export async function createVersion(
+  source: Draft,
+  name: string,
+  company: string,
+  role: string,
+  job?: Job,
+) {
   const db = await connect()
   try {
     const tx = db.transaction('drafts', 'readwrite')
@@ -56,6 +63,7 @@ export async function createVersion(source: Draft, name: string, company: string
         copy.version!.masterId = current.id
       }
     }
+    if (job && copy.version) copy.version.job = job
     await tx.store.add(copy)
     await tx.done
     return copy

@@ -1,3 +1,4 @@
+import { validJob, type Job } from './jobs'
 export const fields = {
   Profile: [
     'Full name',
@@ -31,7 +32,7 @@ export type Resume = {
   color: keyof typeof colors
   items: Entry[]
 }
-export type Version = { masterId: string; company: string; role: string }
+export type Version = { job?: Job; masterId: string; company: string; role: string }
 export type Draft = {
   version?: Version
   schema: 2
@@ -61,7 +62,8 @@ export function valid(d: Draft): boolean {
         typeof d.version.masterId === 'string' &&
         d.version.masterId !== d.id &&
         typeof d.version.company === 'string' &&
-        typeof d.version.role === 'string')) &&
+        typeof d.version.role === 'string' &&
+        (d.version.job === undefined || validJob(d.version.job)))) &&
     Number.isSafeInteger(d.revision) &&
     Number.isFinite(d.updated) &&
     typeof doc?.name === 'string' &&

@@ -23,6 +23,8 @@ Open the URL Vite prints in your terminal. Choose **Start creating** or go direc
 
 ## Editing
 
+Add a job description when creating a version or from its application card. Choose **Analyze listing** to extract details from an English-language posting. Review and correct the suggested requirements, responsibilities and skills before saving. The original listing and your notes stay in this browser, outside the résumé and PDF.
+
 - **Start fresh, import a résumé or browse templates.** Template examples open as empty drafts so sample details stay out of your PDF.
 - **Discover experience** turns activities like tutoring, club events and volunteering into résumé entries. Choose **Discover** in Studio to add to an existing draft. Review the wording, dates and optional skills before saving.
 - **Select a section** to edit it alongside the live document. On a phone, tap **Done** to return to the page.
