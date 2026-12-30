@@ -1,11 +1,13 @@
+import { MatchPreview } from './SkillMatches'
 import { useState } from 'react'
 import { FileText, LockKeyhole, ScanText, Trash2 } from 'lucide-react'
 import { groups, jobLimit, parseJob, type Job } from '../resume/jobs'
-import type { Version } from '../resume/model'
+import type { Version, Resume } from '../resume/model'
 import './job.css'
 
 export type Application = { role: string; company: string; job?: Job }
 export function JobFields({
+  doc,
   initial,
   mode,
   duplicate,
@@ -14,6 +16,7 @@ export function JobFields({
   onCancel,
   name,
 }: {
+  doc: Resume
   initial?: Version
   mode: 'new' | 'job' | 'rename'
   duplicate: boolean
@@ -222,6 +225,7 @@ export function JobFields({
           )}
         </div>
       </div>
+      {open && reviewed && <MatchPreview doc={doc} job={job} />}
       <div className="vActions">
         <button type="submit" className="primary" disabled={disabled}>
           {mode !== 'new' ? 'Save changes' : 'Create & edit'}

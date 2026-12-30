@@ -21,7 +21,7 @@ test('review job details offline, retain corrections, remove them and keep both 
   await btn('Analyze listing').click()
   await expect(field('Role')).toHaveValue('Product Designer')
   await expect(field('Company')).toHaveValue('Orbit')
-  await expect(field('Skills mentioned')).toHaveValue('Figma')
+  await expect(field('Skills mentioned')).toHaveValue('Prototyping, Figma')
   await expect(field('Nice to have')).toHaveValue('ZephyrSkill')
   await field('Requirements').fill('Figma and design reviews')
   await context.setOffline(false)

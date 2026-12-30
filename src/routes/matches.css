@@ -1,0 +1,152 @@
+.jobLinks,
+.matchFilters,
+.matchBadge,
+.matchPreview > summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.jobLinks {
+  margin: -9px 0 18px;
+}
+.versions .jobLinks .jobLink {
+  margin: 0;
+}
+.versions .jobLinks .matchLink {
+  background: var(--surface);
+}
+.versions .jobLinks button:enabled:hover {
+  border-color: var(--ink);
+}
+.matchPreview {
+  margin: 10px 0 22px;
+}
+.matchPreview > summary {
+  list-style: none;
+  background: color-mix(in srgb, var(--gold) 21%, var(--surface));
+  border-radius: 14px;
+  padding: 14px 18px;
+  justify-content: space-between;
+  font-weight: 700;
+}
+.matchPreview[open] > summary svg {
+  transform: rotate(180deg);
+}
+.skillMatches summary {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  padding: 10px 0;
+}
+.skillMatches summary,
+.matchPreview > summary {
+  cursor: pointer;
+}
+.versions .matchIntro {
+  margin: 18px 0;
+  font-size: 15px;
+}
+.matchFilters {
+  margin-bottom: 20px;
+}
+.matchFilters button {
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: var(--surface);
+  font-size: 14px;
+  padding: 10px 15px;
+}
+.matchFilters button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.matchRow {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 28%) minmax(0, 1fr);
+  margin: 12px 0;
+  padding: 22px;
+  gap: 18px;
+}
+.jobForm .matchRow {
+  background: var(--bg);
+}
+.matchTerm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.matchTerm strong {
+  font: 800 22px var(--display);
+  letter-spacing: -0.6px;
+  color: var(--ink);
+}
+.matchBadge {
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 18px;
+  margin-top: 6px;
+  color: var(--ink);
+  background: var(--line);
+  gap: 5px;
+}
+.matchBadge.example {
+  background: color-mix(in srgb, #43c393 24%, var(--surface));
+}
+.matchBadge.related {
+  background: color-mix(in srgb, #a48afc 26%, var(--surface));
+}
+.matchBadge.mention {
+  background: color-mix(in srgb, var(--gold) 33%, var(--surface));
+}
+.matchBadge svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.matchSources {
+  align-self: center;
+}
+.matchExcerpt {
+  border-left: 3px solid var(--gold);
+  padding-left: 15px;
+  margin: 8px 0;
+}
+.matchExcerpt b {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.matchExcerpt mark {
+  background: #ffe289;
+  color: #211f1b;
+  padding: 1px 3px;
+  border-radius: 4px;
+}
+.versions .matchSources p {
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .matchRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 15px;
+  }
+  .matchFilters button,
+  .skillMatches summary {
+    min-height: 44px;
+  }
+  .matchFilters button {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+  .matchTerm {
+    gap: 3px;
+  }
+}

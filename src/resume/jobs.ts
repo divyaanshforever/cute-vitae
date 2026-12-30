@@ -105,6 +105,21 @@ const aliases: Record<string, string> = {
   'react native': 'React Native',
   'communication skills': 'Communication',
   'restful apis': 'REST APIs',
+  'restful api': 'REST APIs',
+  'amazon web services': 'AWS',
+  'google cloud platform': 'Google Cloud',
+  'user experience': 'UX',
+  'user interface': 'UI',
+  'continuous integration/continuous delivery': 'CI/CD',
+  'usability tests': 'Usability testing',
+  'usability test': 'Usability testing',
+  prototype: 'Prototyping',
+  prototypes: 'Prototyping',
+  prototyped: 'Prototyping',
+  k8s: 'Kubernetes',
+  postgres: 'PostgreSQL',
+  js: 'JavaScript',
+  ts: 'TypeScript',
 }
 const names = new Map(terms.map((term) => [term.toLowerCase(), term]))
 for (const [key, value] of Object.entries(aliases)) names.set(key, value)
@@ -112,7 +127,15 @@ const pattern = Array.from(names.keys())
   .sort((a, b) => b.length - a.length)
   .map((t) => t.replace(/[.+]/g, '\\$&'))
   .join('|')
-const mentions = new RegExp('(?<![a-z0-9_])(' + pattern + ')(?![a-z0-9_])', 'gi')
+export const mentions = new RegExp('(?<![a-z0-9_])(' + pattern + ')(?![a-z0-9_])', 'gi')
+
+export function isKnownSkill(term: string) {
+  return names.has(term.toLowerCase())
+}
+
+export function skillName(term: string) {
+  return names.get(term.toLowerCase()) ?? term
+}
 
 export function parseJob(description: string) {
   const lines = description
@@ -206,7 +229,7 @@ export function parseJob(description: string) {
   }
   const skills = new Set<string>()
   for (const match of [result.role, ...content].join(' ').matchAll(mentions))
-    skills.add(names.get(match[0].toLowerCase())!)
+    skills.add(skillName(match[0]))
   const job: Job = {
     description,
     location: result.location,

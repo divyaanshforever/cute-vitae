@@ -1,3 +1,4 @@
+import { SkillMatches } from './SkillMatches'
 import { JobFields } from './JobFields'
 import { useState } from 'react'
 import {
@@ -7,6 +8,7 @@ import {
   Columns2,
   FileText,
   Layers,
+  ListChecks,
   Plus,
   Trash2,
   Pencil,
@@ -27,7 +29,8 @@ function details(d: Draft) {
 const url = (d: Draft) => '/builder?id=' + encodeURIComponent(d.id)
 const date = (d: Draft) =>
   new Date(d.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-type View = { mode: 'compare'; draft: Draft } | { mode: 'new' | 'rename' | 'job'; draft: Draft }
+type View =
+  { mode: 'compare' | 'matches'; draft: Draft } | { mode: 'new' | 'rename' | 'job'; draft: Draft }
 
 export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft }) {
   const master = drafts.find((d) => d.id === initial.version?.masterId) ?? initial
@@ -142,10 +145,21 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
                 </div>
                 <h3>{title(d)}</h3>
                 <p>{details(d)}</p>
-                <button className="jobLink" onClick={() => show({ mode: 'job', draft: d })}>
-                  <FileText />
-                  {d.version?.job ? 'View job description' : 'Add job description'}
-                </button>
+                <div className="jobLinks">
+                  <button className="jobLink" onClick={() => show({ mode: 'job', draft: d })}>
+                    <FileText />
+                    {d.version?.job ? 'View job description' : 'Add job description'}
+                  </button>
+                  {d.version?.job && (
+                    <button
+                      className="jobLink matchLink"
+                      onClick={() => show({ mode: 'matches', draft: d })}
+                    >
+                      <ListChecks />
+                      Skill matches
+                    </button>
+                  )}
+                </div>
                 <div className="vActions">
                   <a className="primary" href={url(d)}>
                     Edit version <ArrowUpRight />
@@ -165,6 +179,22 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
               </article>
             ))}
           </div>
+        </>
+      ) : view.mode === 'matches' && current?.version?.job ? (
+        <>
+          <div className="row">
+            <div>
+              <small>{title(current)}</small>
+              <h1>Skill matches</h1>
+            </div>
+            <div className="vActions">
+              <button onClick={() => show({ mode: 'job', draft: current })}>Edit listing</button>
+              <a className="primary" href={url(current)}>
+                Edit version <ArrowUpRight />
+              </a>
+            </div>
+          </div>
+          <SkillMatches doc={current.doc} job={current.version.job} />
         </>
       ) : view.mode === 'compare' && current ? (
         <>
@@ -218,9 +248,11 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
           ))}
         </>
       ) : (
+        view.mode !== 'matches' &&
         view.mode !== 'compare' &&
         current && (
           <JobFields
+            doc={current.doc}
             mode={view.mode}
             initial={view.mode === 'new' ? undefined : current.version}
             busy={busy}
