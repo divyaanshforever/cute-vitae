@@ -1,0 +1,328 @@
+.editor .panel {
+  width: clamp(348px, 34vw, 440px);
+  padding: 23px;
+}
+.editor .panel > .row .studioModes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: auto;
+}
+.editor .panel > .row .studioModes svg {
+  display: none;
+}
+.checkCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  background: var(--gold);
+  color: #211f1b;
+  padding: 0 4px;
+  border-radius: 20px;
+  font: 750 11px var(--display);
+}
+.checkup {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-top: 18px;
+  --pass: color-mix(in srgb, #32bc87 16%, var(--surface));
+  --success: #146344;
+  --bad: #a93a2a;
+  --warn: #795000;
+}
+[data-dark] .checkup {
+  --success: #9aebc9;
+  --bad: #ffb6a5;
+  --warn: #ffda7f;
+}
+.checkup p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.checkHero,
+.checkup h3,
+.goodChecks p,
+.goodChecks summary,
+.checkup button,
+.returnCheck,
+.pdfFile,
+.findingActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.checkHero {
+  background: #ffdf72;
+  color: #211f1b;
+  border: 1.4px solid #211f1b;
+  box-shadow: 0 3px #211f1b;
+  justify-content: space-between;
+  padding: 18px 15px;
+  border-radius: 17px;
+  margin-bottom: 22px;
+}
+.checkHero p {
+  color: #423514;
+}
+.checkHero small {
+  font-size: 10px;
+  letter-spacing: 1.35px;
+}
+.checkHero h2 {
+  font-size: clamp(24px, 2.4vw, 31px);
+  margin: 6px 0;
+}
+.checkArt {
+  position: relative;
+  width: 75px;
+  height: 76px;
+  flex: none;
+}
+.checkArt div {
+  position: absolute;
+  right: 5px;
+  top: 3px;
+  transform: rotate(13deg);
+  border-radius: 7px;
+  background: #fffdf5;
+  border: 4px solid #bca5fa;
+  box-shadow:
+    0 0 0 1.5px #211f1b,
+    2px 3px #211f1b;
+  padding: 6px 4px;
+  font-size: 11px;
+  font-weight: bold;
+  width: 48px;
+  white-space: nowrap;
+}
+.checkArt div:after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 9px;
+  border-radius: 4px;
+  border: 1.5px solid #211f1b;
+  width: 21px;
+  height: 9px;
+  background: #ffb8a5;
+}
+.checkArt img {
+  position: absolute;
+  width: 44px;
+  bottom: 0;
+  left: 0;
+  transform: rotate(-12deg);
+}
+.checkup h3 {
+  font:
+    750 14px 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--warn);
+  margin: 20px 0 9px;
+}
+.checkup .checkError {
+  color: var(--bad);
+}
+.checkup h3 span,
+.goodChecks summary svg:last-child {
+  margin-left: auto;
+}
+.finding,
+.pdfFile {
+  display: flex;
+  gap: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  padding: 14px;
+  margin: 9px 0;
+}
+.finding > div,
+.pdfFile > div {
+  min-width: 0;
+  flex: 1;
+}
+.pinNumber {
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 12px;
+  width: 24px;
+  height: 24px;
+  background: color-mix(in srgb, var(--gold) 30%, var(--surface));
+  color: var(--warn);
+}
+.blocking .pinNumber {
+  color: var(--bad);
+  background: color-mix(in srgb, #fc7565 19%, var(--surface));
+}
+.findingSource {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 3px 0 6px;
+}
+.finding .quote {
+  font-size: 13px;
+  background: var(--bg);
+  border-left: 3px solid var(--gold);
+  padding: 5px 8px;
+  white-space: pre-wrap;
+}
+.findingActions {
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 10px;
+}
+.finding button,
+.returnCheck {
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 24px;
+}
+.finding button:first-child,
+.finding > div > button {
+  border: 1px solid var(--line);
+}
+.blocking button:first-child {
+  background: var(--ink);
+  color: var(--surface);
+}
+.finding button svg,
+.goodChecks svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.goodChecks {
+  background: var(--pass);
+  color: var(--success);
+  border-radius: 14px;
+  padding: 12px 15px;
+  margin: 15px 0;
+}
+.goodChecks summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.goodChecks p {
+  color: inherit;
+  margin-top: 10px;
+}
+.checkup .full {
+  width: 100%;
+  justify-content: center;
+  font-size: 14px;
+  margin-top: 13px;
+}
+.returnCheck {
+  margin-top: 14px;
+}
+.paper .checkPin,
+.paper .checkPin:enabled:hover {
+  position: relative;
+  z-index: 2;
+  text-align: left;
+  white-space: pre-wrap;
+  font: inherit;
+  color: #372508;
+  background: #fff0b8;
+  border-bottom: 1px dashed #bf8300;
+  border-radius: 3px;
+  padding: 0 2px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.paper .checkPin:enabled:hover {
+  outline: 2px solid #dca900;
+}
+.paper .checkPin.invalidPin {
+  background: #ffe5df;
+  border-color: #cf4833;
+  color: #962d21;
+}
+.checkPin em {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  padding: 1px 4px;
+  height: 16px;
+  background: #ffc625;
+  color: #301f06;
+  font: 800 11px var(--display);
+  border-radius: 16px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.invalidPin em {
+  background: #b84030;
+  color: white;
+}
+.pdfFile {
+  background: var(--bg);
+  margin: 18px 0;
+}
+.checkup .pdfHint {
+  margin: 18px 0;
+}
+@media (min-width: 1200px) {
+  .editor .panel > .row .studioModes svg {
+    display: inline;
+  }
+}
+@media (max-width: 780px) {
+  .editor .panel {
+    width: 100%;
+    padding: 18px 5% 40px;
+  }
+  .editor .panel > .row:first-child {
+    gap: 3px;
+  }
+  .editor .panel > .row .studioModes button {
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .editor .panel > .row > .mobileOnly {
+    padding: 7px;
+  }
+  .editor.pdfReview main {
+    display: flex;
+    flex-direction: column;
+  }
+  .editor.pdfReview .panel {
+    display: block;
+    order: -1;
+    position: static;
+    min-height: 0;
+    max-height: none;
+    padding-bottom: 10px;
+  }
+  .editor.pdfReview .desk {
+    width: 100%;
+    min-height: 0;
+  }
+  .checkup button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 355px) {
+  .editor .panel > .row .studioModes button {
+    font-size: 11px;
+  }
+  .editor .panel > .row .studioModes {
+    padding: 3px;
+  }
+  .checkArt {
+    width: 57px;
+    transform: scale(0.85);
+  }
+}
+
+.verbChoices button {
+  margin: 4px 5px 4px 0;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  padding: 8px 12px;
+}

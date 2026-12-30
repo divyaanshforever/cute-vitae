@@ -1,3 +1,4 @@
+import type { Finding } from '../resume/checkup'
 import { PenLine } from 'lucide-react'
 import { destination } from '../resume/validation'
 import { timing } from '../resume/dates'
@@ -68,9 +69,11 @@ export function Paper({
   active,
   select,
   links = true,
+  review,
 }: {
   doc: Resume
   links?: boolean
+  review?: { findings: Finding[]; open: (f: Finding) => void }
   active?: string
   select?: (id: string) => void
 }) {
@@ -96,32 +99,80 @@ export function Paper({
         const heading = kind === 'Custom' ? v[first] || 'Additional information' : kind
         const profile = kind === 'Profile'
         const show = !profile && (kind === 'Custom' || rows[index - 1]?.kind !== kind)
+        const marks = review?.findings.filter((f) => f.id === id && f.action !== 'match') ?? []
+        function pin(f: Finding, value?: string) {
+          return (
+            <button
+              key={f.key}
+              className={'checkPin' + (f.blocking ? ' invalidPin' : '')}
+              aria-label={
+                'Review ' +
+                f.title +
+                ' · ' +
+                kind +
+                ' · ' +
+                f.field +
+                (f.line !== undefined ? ' line ' + (f.line + 1) : '')
+              }
+              onClick={() => review?.open(f)}
+            >
+              {value}
+              <em>{review!.findings.indexOf(f) + 1}</em>
+            </button>
+          )
+        }
+        function marked(field: string, value: string, normal: React.ReactNode, line?: number) {
+          const hits = marks.filter((f) => f.field === field && f.line === line)
+          return hits.length ? (
+            <>{hits.map((hit, n) => pin(hit, n === 0 ? value : undefined))}</>
+          ) : (
+            normal
+          )
+        }
         const content = (
           <>
             {show && <div className="category">{heading}</div>}
             <div className="entry">
               {(title || v.Dates) && (
                 <div className="job">
-                  <b>{title}</b>
+                  <b>{title && marked(kind === 'Custom' ? 'Heading' : first, title, title)}</b>
                   <span>
-                    {v.Dates}
+                    {marked('Dates', v.Dates, v.Dates)}
                     {duration && ' · ' + duration}
                   </span>
                 </div>
               )}
-              {subtitle && <div className="subtitle">{contact(second!, subtitle, links)}</div>}
+              {subtitle && (
+                <div className="subtitle">
+                  {marked(second!, subtitle, contact(second!, subtitle, links))}
+                </div>
+              )}
               {!!meta.length && (
                 <div className="meta">
                   {meta.map((k, i) => (
                     <Fragment key={k}>
                       {i > 0 && '  ·  '}
-                      {contact(k, v[k], links)}
+                      {marked(k, v[k], contact(k, v[k], links))}
                     </Fragment>
                   ))}
                 </div>
               )}
-              {bodyKey && v[bodyKey] && <div className="prose">{v[bodyKey]}</div>}
-              {!hasData(item) && select && (
+              {bodyKey && v[bodyKey] && (
+                <div className="prose">
+                  {review
+                    ? v[bodyKey].split('\n').map((line, n) => (
+                        <Fragment key={n}>
+                          {n > 0 && '\n'}
+                          {marked(bodyKey, line, line, n)}
+                        </Fragment>
+                      ))
+                    : v[bodyKey]}
+                </div>
+              )}
+              {marks
+                .filter((f) => !v[f.field]?.trim() && !(f.field === 'Dates' && title))
+                .map((f) => pin(f, '+ ' + f.field))}
+              {!hasData(item) && select && !marks.length && (
                 <span className="placeholder">+ Add {profile ? 'your name' : kind.toLowerCase()}</span>
               )}
             </div>

@@ -33,6 +33,7 @@ Choose **Tailor** on a version with a job listing. Review each skill, move an ex
 - **Discover experience** turns activities like tutoring, club events and volunteering into résumé entries. Choose **Discover** in Studio to add to an existing draft. Review the wording, dates and optional skills before saving.
 - **Select a section** to edit it alongside the live document. On a phone, tap **Done** to return to the page.
 - **Reorder entries and undo changes.** Switch between the single-column Classic layout and the two-column Modern layout without retyping your content.
+- **Open Checkup** to review numbered notes on the page. Select a note to edit its field or open the exact line in Writing Coach. Invalid fields need a fix before export. Writing, date overlap and page length suggestions are optional. Dismissed suggestions reset when you leave Studio.
 - **Open Versions** next to a draft or in Studio to make an independent copy for an application. Compare it with the current master or another version, rename it, or duplicate it. Each copy saves in this browser. Editing a master leaves existing versions unchanged.
 
 <details>
@@ -58,7 +59,7 @@ Choose a file up to **8 MB** with up to **100,000 characters** of extracted text
 
 The importer uses headings and line order to group content. If multiple jobs appear together, put an **Experience** heading before each role.
 
-To export, choose **Preview**, then **Export PDF**. Select **Save as PDF** in the print dialog. For best results, use A4 paper at 100% scale, disable browser headers and footers, and check the page breaks.
+Choose **Export PDF** from Studio or **Review PDF** from Checkup. Review the clean page without annotations, then choose **Print / Save PDF**. Select **Save as PDF** in the print dialog. For best results, use A4 paper at 100% scale, disable browser headers and footers, and check the page breaks.
 
 ## Privacy
 

@@ -1,3 +1,4 @@
+import { vagueOpening } from '../resume/checkup'
 import { ArrowLeft, ArrowRight, Check, PenLine, Sparkles } from 'lucide-react'
 import { questions, suggest, targets, type Answers } from '../resume/coach'
 import type { Entry } from '../resume/model'
@@ -9,6 +10,17 @@ export type Wording = {
   step: number
   choice: number
   edits: Record<number, string>
+}
+
+export function startWording(original: string, line: number): Wording {
+  return {
+    original,
+    line,
+    step: 0,
+    choice: 0,
+    edits: {},
+    answers: { action: (original.split('\n')[line] ?? '').replace(/^\s*(?:[-•*]\s+)?/, '') },
+  }
 }
 
 export function Coach({
@@ -27,17 +39,11 @@ export function Coach({
   const field = targets[item.kind]
   const original = item.values[field] ?? ''
   const lines = original.split('\n')
-  const initial = (line: number): Wording => ({
-    original,
-    line,
-    step: 0,
-    choice: 0,
-    edits: {},
-    answers: { action: lines[line].replace(/^\s*(?:[-•*]\s+)?/, '') },
-  })
+  const initial = (line: number) => startWording(original, line)
   const state = pending?.original === original ? pending : initial(0)
   const { line, step, answers, choice, edits } = state
   const list = questions(item.kind, answers)
+  const action = answers.action ?? ''
   const current = list[step]
   const exact = item.kind === 'Languages' || item.kind === 'Certifications'
   const options = suggest(item.kind, answers)
@@ -100,6 +106,16 @@ export function Coach({
               onChange={(e) => changeAnswer(e.target.value)}
             />
           </label>
+          {step === 0 && vagueOpening.test(action) && (
+            <div className="verbChoices">
+              <p>Which verb fits your contribution? Choose one or write your own above.</p>
+              {['Designed', 'Built', 'Tested', 'Organized'].map((verb) => (
+                <button key={verb} onClick={() => changeAnswer(action.replace(vagueOpening, verb))}>
+                  {verb}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="coachActions">
             {step > 0 && (
               <button onClick={() => go(step - 1)}>

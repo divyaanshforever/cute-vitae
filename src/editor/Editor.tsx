@@ -1,10 +1,13 @@
+import { Checkup } from './Checkup'
+import { checkResume, addPeriod, type Finding } from '../resume/checkup'
 import { Discover } from '../routes/Discover'
 import { insertEntries } from '../resume/discovery'
-import { Coach, type Wording } from './Coach'
+import { Coach, startWording, type Wording } from './Coach'
 import { Fit } from './Fit'
 import { SectionOrder } from './SectionOrder'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
+  HeartPulse,
   PenLine,
   Sparkles,
   Minimize2,
@@ -51,10 +54,19 @@ export function Editor({ draft }: { draft: Draft }) {
   const index = doc.items.indexOf(item)
   // Unaccepted wording lives only in this editing session, outside the saved résumé.
   const [wording, setWording] = useState<Record<string, Wording>>({})
-  const [mode, setMode] = useState<'Edit' | 'Coach' | 'Fit'>('Edit')
+  const [mode, setMode] = useState<'Edit' | 'Coach' | 'Fit' | 'Checkup' | 'PDF'>('Edit')
+  const [dismissed, dismiss] = useState<string[]>([])
+  const [returnCheck, backToCheck] = useState(false)
+  const job = draft.version?.job
+  const checks = useMemo(() => checkResume(doc, job), [doc, job])
+  const findings = checks.findings.filter((f) => f.blocking || !dismissed.includes(f.key))
+  const pdf = mode === 'PDF'
+  const checking = mode === 'Checkup'
   function openMode(next: typeof mode) {
+    showPreview(false)
+    if (next === 'Checkup' || next === 'PDF') backToCheck(false)
     setMode(next)
-    setMobile(true)
+    setMobile(next !== 'PDF')
     if (panel.current) panel.current.scrollTop = 0
     if (matchMedia('(max-width:780px)').matches) window.scrollTo(0, 0)
   }
@@ -101,7 +113,7 @@ export function Editor({ draft }: { draft: Draft }) {
   function endGroup() {
     setHistory((h) => ({ ...h, group: undefined }))
   }
-  const [focusRequest, requestFocus] = useState<{ field?: string }>()
+  const [focusRequest, requestFocus] = useState<{ field?: string; line?: number }>()
   function select(id: string, field?: string) {
     setMode('Edit')
     setActive(id)
@@ -120,12 +132,46 @@ export function Editor({ draft }: { draft: Draft }) {
       ? pane.querySelector<HTMLElement>('[data-field="' + field + '"] :is(input,textarea,select)')
       : pane.querySelector<HTMLElement>('input,textarea')
     control?.focus({ preventScroll: !field })
+    if (control instanceof HTMLTextAreaElement && focusRequest.line !== undefined) {
+      const lines = control.value.split('\n')
+      const start = lines.slice(0, focusRequest.line).reduce((n, l) => n + l.length + 1, 0)
+      control.setSelectionRange(start, start + (lines[focusRequest.line]?.length ?? 0))
+    }
   }, [focusRequest])
+  function act(f: Finding) {
+    const target = doc.items.find((row) => row.id === f.id)
+    if (!target) return
+    if (f.action === 'period') {
+      edit(addPeriod(doc, f))
+      return
+    }
+    if (f.action === 'match') {
+      location.assign('/builder?versions=' + encodeURIComponent(saved.current.id) + '&view=matches')
+      return
+    }
+    showPreview(false)
+    backToCheck(true)
+    setActive(f.id)
+    if (f.action === 'coach') {
+      const original = target.values[f.field] ?? ''
+      const line = f.line ?? 0
+      const pending = wording[f.id]
+      if (pending?.original !== original || pending.line !== line)
+        setWording((prev) => ({ ...prev, [f.id]: startWording(original, line) }))
+      openMode('Coach')
+    } else {
+      openMode('Edit')
+      requestFocus({ field: f.field, line: f.line })
+    }
+  }
   function closePanel() {
     setMobile(false)
-    requestAnimationFrame(() =>
-      document.querySelector<HTMLButtonElement>('.desk .selected .selectSection')?.focus(),
-    )
+    requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLButtonElement>('.desk .selected .selectSection')
+        ?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    })
   }
   function add(kind: Kind) {
     const existing = doc.items.find((i) => i.kind === kind)
@@ -167,7 +213,9 @@ export function Editor({ draft }: { draft: Draft }) {
     )
   return (
     <div
-      className={'editor' + (preview ? ' preview' : '') + (mobile ? ' editing' : '')}
+      className={
+        'editor' + (pdf ? ' pdfReview' : '') + (preview ? ' preview' : '') + (mobile ? ' editing' : '')
+      }
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
           e.preventDefault()
@@ -202,14 +250,19 @@ export function Editor({ draft }: { draft: Draft }) {
           </button>
           <button
             onClick={() => {
-              showPreview(!preview)
+              if (pdf) setMode('Edit')
+              showPreview(pdf ? false : !preview)
               setMobile(false)
             }}
           >
-            {preview ? <ChevronLeft /> : <Eye />}
-            {preview ? 'Edit' : 'Preview'}
+            {preview || pdf ? <ChevronLeft /> : <Eye />}
+            {preview || pdf ? 'Edit' : 'Preview'}
           </button>
-          <button className="primary" disabled={!ready || !!problem} onClick={() => window.print()}>
+          <button
+            className="primary"
+            disabled={!ready || !!problem}
+            onClick={() => (pdf ? window.print() : openMode('PDF'))}
+          >
             <Download /> Export PDF
           </button>
         </div>
@@ -276,7 +329,7 @@ export function Editor({ draft }: { draft: Draft }) {
       </div>
       <main>
         <section className="desk" aria-label="Résumé canvas">
-          {!preview && (
+          {!preview && !pdf && (
             <div className="controls">
               <label>
                 <Plus /> Add section
@@ -304,6 +357,13 @@ export function Editor({ draft }: { draft: Draft }) {
                 <Sparkles />
                 Coach
               </button>
+              <button
+                className="mobileOnly coachControl"
+                aria-label="Checkup"
+                onClick={() => openMode('Checkup')}
+              >
+                <HeartPulse /> Checkup
+              </button>
               <select
                 aria-label="Template"
                 value={doc.template}
@@ -330,29 +390,69 @@ export function Editor({ draft }: { draft: Draft }) {
           {preview && !ready && <p>Add some text to preview your résumé.</p>}
           <Paper
             doc={doc}
-            select={preview ? undefined : select}
-            active={preview ? undefined : item.id}
+            select={preview || pdf ? undefined : select}
+            review={
+              checking && !preview
+                ? { findings, open: (f) => act(f.action === 'period' ? { ...f, action: 'edit' } : f) }
+                : undefined
+            }
+            active={preview || pdf || checking ? undefined : item.id}
           />
         </section>
         {!preview && (
           <aside ref={panel} className="panel">
-            <div className="row">
-              <div className="studioModes" role="group" aria-label="Studio tools">
-                {(['Edit', 'Coach', 'Fit'] as const).map((name, i) => {
-                  const Icon = [PenLine, Sparkles, Minimize2][i]
-                  return (
-                    <button key={name} aria-pressed={mode === name} onClick={() => openMode(name)}>
-                      <Icon />
-                      {name}
-                    </button>
-                  )
-                })}
+            {!pdf && (
+              <div className="row">
+                <div className="studioModes" role="group" aria-label="Studio tools">
+                  {(['Edit', 'Checkup', 'Coach', 'Fit'] as const).map((name, i) => {
+                    const Icon = [PenLine, HeartPulse, Sparkles, Minimize2][i]
+                    return (
+                      <button
+                        key={name}
+                        aria-label={name}
+                        aria-pressed={mode === name}
+                        onClick={() => openMode(name)}
+                      >
+                        <Icon />
+                        {name}
+                        {name === 'Checkup' && findings.length > 0 && (
+                          <span className="checkCount">{findings.length}</span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+                <button className="mobileOnly" aria-label="Return to canvas" onClick={closePanel}>
+                  <X />
+                </button>
               </div>
-              <button className="mobileOnly" aria-label="Return to canvas" onClick={closePanel}>
-                <X />
+            )}
+            {returnCheck && !pdf && !checking && (
+              <button className="returnCheck" onClick={() => openMode('Checkup')}>
+                <ChevronLeft />
+                Back to Checkup
               </button>
-            </div>
-            {mode === 'Fit' ? (
+            )}
+            {checking || pdf ? (
+              <Checkup
+                doc={doc}
+                pdf={pdf}
+                ready={ready}
+                findings={findings}
+                passed={checks.passed}
+                fitDismissed={dismissed.includes('page-fit')}
+                hidden={checks.findings.length - findings.length}
+                act={act}
+                dismiss={(key) => dismiss((prev) => [...prev, key])}
+                restore={() => dismiss([])}
+                fit={() => {
+                  backToCheck(true)
+                  openMode('Fit')
+                }}
+                review={() => openMode(pdf ? 'Checkup' : 'PDF')}
+                canNavigate={status === 'Saved on this device'}
+              />
+            ) : mode === 'Fit' ? (
               <Fit doc={doc} edit={edit} />
             ) : (
               <>
@@ -383,7 +483,8 @@ export function Editor({ draft }: { draft: Draft }) {
                         return next
                       })
                       update(field, v)
-                      select(item.id, field)
+                      if (returnCheck) openMode('Checkup')
+                      else select(item.id, field)
                     }}
                   />
                 ) : (
@@ -479,9 +580,11 @@ export function Editor({ draft }: { draft: Draft }) {
                 )}
               </>
             )}
-            <button className="primary mobileOnly" onClick={closePanel}>
-              Done
-            </button>
+            {!pdf && (
+              <button className="primary mobileOnly" onClick={closePanel}>
+                Done
+              </button>
+            )}
           </aside>
         )}
       </main>

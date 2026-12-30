@@ -38,7 +38,11 @@ type View =
 export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft }) {
   const master = drafts.find((d) => d.id === initial.version?.masterId) ?? initial
   const [copies, setCopies] = useState(drafts.filter((d) => d.version?.masterId === master.id))
-  const [view, setView] = useState<View>()
+  const [view, setView] = useState<View | undefined>(() =>
+    initial.version?.job && new URLSearchParams(location.search).get('view') === 'matches'
+      ? { mode: 'matches', draft: initial }
+      : undefined,
+  )
   const [baseId, setBaseId] = useState(master.id)
   const [notice, notify] = useState('')
   const [error, warn] = useState('')
