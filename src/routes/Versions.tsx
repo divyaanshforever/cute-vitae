@@ -1,3 +1,4 @@
+import { Tailor } from './Tailor'
 import { SkillMatches } from './SkillMatches'
 import { JobFields } from './JobFields'
 import { useState } from 'react'
@@ -8,6 +9,7 @@ import {
   Columns2,
   FileText,
   Layers,
+  Scissors,
   ListChecks,
   Plus,
   Trash2,
@@ -30,16 +32,19 @@ const url = (d: Draft) => '/builder?id=' + encodeURIComponent(d.id)
 const date = (d: Draft) =>
   new Date(d.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 type View =
-  { mode: 'compare' | 'matches'; draft: Draft } | { mode: 'new' | 'rename' | 'job'; draft: Draft }
+  | { mode: 'tailor' | 'compare' | 'matches'; draft: Draft }
+  | { mode: 'new' | 'rename' | 'job'; draft: Draft }
 
 export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft }) {
   const master = drafts.find((d) => d.id === initial.version?.masterId) ?? initial
   const [copies, setCopies] = useState(drafts.filter((d) => d.version?.masterId === master.id))
   const [view, setView] = useState<View>()
   const [baseId, setBaseId] = useState(master.id)
+  const [notice, notify] = useState('')
   const [error, warn] = useState('')
   const [busy, setBusy] = useState(false)
   function show(next?: View) {
+    notify('')
     setView(next)
     setBaseId(master.id)
     warn('')
@@ -70,8 +75,34 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
   const current = view?.draft
   const base = copies.find((c) => c.id === baseId) ?? master
   const changes = view?.mode === 'compare' ? differences(base.doc, view.draft.doc) : []
+  if (view?.mode === 'tailor' && current?.version?.job) {
+    return (
+      <Tailor
+        original={current.doc}
+        job={current.version.job}
+        title={title(current)}
+        busy={busy}
+        error={error}
+        exit={() => show()}
+        editListing={() => show({ mode: 'job', draft: current })}
+        save={(doc) =>
+          void write(async () => {
+            const updated = await save({ ...current, doc })
+            setCopies(copies.map((d) => (d.id === updated.id ? updated : d)))
+            show()
+            notify('Saved changes to “' + title(updated) + '”. Your master is unchanged.')
+          })
+        }
+      />
+    )
+  }
   return (
     <section className="versions">
+      {notice && (
+        <p className="tailored" role="status">
+          {notice}
+        </p>
+      )}
       {view && (
         <button className="vBack" disabled={busy} onClick={() => show()}>
           <ArrowLeft />
@@ -161,7 +192,13 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
                   )}
                 </div>
                 <div className="vActions">
-                  <a className="primary" href={url(d)}>
+                  {d.version?.job && (
+                    <button className="primary" onClick={() => show({ mode: 'tailor', draft: d })}>
+                      <Scissors />
+                      Tailor
+                    </button>
+                  )}
+                  <a className={d.version?.job ? 'editCopy' : 'primary'} href={url(d)}>
                     Edit version <ArrowUpRight />
                   </a>
                   <button onClick={() => show({ mode: 'compare', draft: d })}>
@@ -189,6 +226,10 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
             </div>
             <div className="vActions">
               <button onClick={() => show({ mode: 'job', draft: current })}>Edit listing</button>
+              <button onClick={() => show({ mode: 'tailor', draft: current })}>
+                <Scissors />
+                Tailor
+              </button>
               <a className="primary" href={url(current)}>
                 Edit version <ArrowUpRight />
               </a>
@@ -248,6 +289,7 @@ export function Versions({ drafts, initial }: { drafts: Draft[]; initial: Draft 
           ))}
         </>
       ) : (
+        view.mode !== 'tailor' &&
         view.mode !== 'matches' &&
         view.mode !== 'compare' &&
         current && (

@@ -1,0 +1,139 @@
+.tailor .brief,
+.versions .tailored {
+  margin: 23px 0 15px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: #ffdf76;
+  color: #211f1b;
+  border: 1.5px solid #211f1b;
+  box-shadow: 0 3px #211f1b;
+}
+.tailor .brief b,
+.tailorNote,
+.editCopy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tailor .brief b {
+  font: 750 20px var(--display);
+  letter-spacing: -0.4px;
+}
+.tailor .brief p {
+  color: inherit;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.tailor .brief button,
+.editCopy {
+  background: var(--surface);
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.tailor .brief button {
+  background: white;
+  border-color: currentColor;
+}
+.editCopy:hover {
+  border-color: var(--ink);
+}
+.jobContext {
+  padding: 9px 0 18px;
+}
+.jobContext summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+.jobContext p {
+  white-space: pre-wrap;
+  margin-top: 12px;
+}
+.tailorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+  gap: 20px;
+}
+.suggestions button {
+  width: 100%;
+  padding: 16px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.suggestions button[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: 0 2px var(--ink);
+  background: color-mix(in srgb, var(--gold) 25%, var(--surface));
+}
+.suggestions b {
+  font: 750 19px var(--display);
+}
+.suggestions span span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-weight: 500;
+}
+.versions .task {
+  align-self: start;
+  padding: 25px;
+}
+.task h2 {
+  margin: 9px 0 12px;
+}
+.task .matchExcerpt {
+  margin: 6px 0 16px;
+}
+.versions .task p {
+  font-size: 15px;
+  margin: 0 0 16px;
+}
+.versions .task label {
+  margin: 0 0 18px;
+}
+.versions .task .tailorNote {
+  font-size: 13px;
+  margin: 20px 0 0;
+}
+.versions .tailorNote {
+  margin-top: 16px;
+}
+.task .listingQuote {
+  border-color: #ac92eb;
+}
+.versions label.mobileSuggestion {
+  display: none;
+}
+@media (max-width: 760px) {
+  .tailorGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .versions .task {
+    padding: 16px;
+  }
+  .tailor .brief {
+    padding: 15px;
+  }
+  .suggestions {
+    display: none;
+  }
+  .versions label.mobileSuggestion {
+    display: block;
+    margin: 0 0 6px;
+  }
+  .tailor .vActions button {
+    min-height: 44px;
+  }
+}

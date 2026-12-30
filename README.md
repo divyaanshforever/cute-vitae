@@ -27,6 +27,8 @@ Add a job description when creating a version or from its application card. Choo
 
 Use **Check skill matches** while reviewing the listing or open **Skill matches** on a saved application. The check uses the reviewed skills and this version’s résumé text. It highlights examples, simple mentions and related terms separately. Check each excerpt yourself. A missing term means the matcher didn’t find it, and a match alone can’t establish proficiency.
 
+Choose **Tailor** on a version with a job listing. Review each skill, move an existing example up or describe relevant work in your own words. **Keep change** stages the edit for review. **Save version** writes the reviewed changes to that application only. Leaving the dashboard discards unsaved changes.
+
 - **Start fresh, import a résumé or browse templates.** Template examples open as empty drafts so sample details stay out of your PDF.
 - **Discover experience** turns activities like tutoring, club events and volunteering into résumé entries. Choose **Discover** in Studio to add to an existing draft. Review the wording, dates and optional skills before saving.
 - **Select a section** to edit it alongside the live document. On a phone, tap **Done** to return to the page.

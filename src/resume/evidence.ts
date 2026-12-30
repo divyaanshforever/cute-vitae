@@ -3,13 +3,20 @@ import type { Resume, Kind } from './model'
 
 export type Level = 'example' | 'mention' | 'related' | 'missing'
 export type Source = {
+  entryId: string
   section: string
   text: string
   start: number
   end: number
   level: Exclude<Level, 'missing'>
 }
-export type Match = { skill: string; level: Level; sources: Source[]; requirements: string[] }
+export type Match = {
+  listing?: { label: string; text: string }
+  skill: string
+  level: Level
+  sources: Source[]
+  requirements: string[]
+}
 
 // A nearby technology can prompt a review, but cannot establish the requested skill.
 const related: Record<string, string[]> = {
@@ -67,9 +74,16 @@ export function matchSkills(doc: Resume, job: Job): Match[] {
     }
     return hits
   }
-  for (const [group, label] of Object.entries(groups)) {
-    const hits = scan(job[group as keyof typeof groups])
-    for (const [key, target] of targets) if (hits.has(key)) target.requirements.push(label)
+  for (const group of ['required', 'responsibilities', 'preferred'] as const) {
+    const label = groups[group]
+    for (const text of job[group].split(/\r?\n/)) {
+      for (const key of scan(text).keys()) {
+        const target = targets.get(key)
+        if (!target) continue
+        if (!target.requirements.includes(label)) target.requirements.push(label)
+        target.listing ??= { label, text }
+      }
+    }
   }
   for (const row of doc.items) {
     for (const field of searchFields[row.kind]) {
@@ -92,7 +106,14 @@ export function matchSkills(doc: Resume, job: Job): Match[] {
           const hit = direct ?? nearby
           if (!hit || hit.index === undefined) continue
           const level = direct ? (example ? 'example' : 'mention') : 'related'
-          target.sources.push({ section, text, start: hit.index, end: hit.index + hit[0].length, level })
+          target.sources.push({
+            entryId: row.id,
+            section,
+            text,
+            start: hit.index,
+            end: hit.index + hit[0].length,
+            level,
+          })
           if (rank[level] < rank[target.level]) target.level = level
         }
       }

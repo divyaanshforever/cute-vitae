@@ -14,7 +14,7 @@ const labels = {
 const icons = { example: CheckCircle2, mention: List, related: Link2, missing: CircleDashed }
 const levels = Object.keys(labels) as Level[]
 
-function Excerpt({ source }: { source: Source }) {
+export function Excerpt({ source }: { source: Source }) {
   const { section, text, start, end, level } = source
   return (
     <div className="matchExcerpt">
