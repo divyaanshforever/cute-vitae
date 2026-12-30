@@ -31,7 +31,15 @@ export type Resume = {
   color: keyof typeof colors
   items: Entry[]
 }
-export type Draft = { schema: 2; id: string; revision: number; updated: number; doc: Resume }
+export type Version = { masterId: string; company: string; role: string }
+export type Draft = {
+  version?: Version
+  schema: 2
+  id: string
+  revision: number
+  updated: number
+  doc: Resume
+}
 export function entry(kind: Kind, values: Record<string, string> = {}): Entry {
   return { kind, values, id: crypto.randomUUID() }
 }
@@ -48,6 +56,12 @@ export function valid(d: Draft): boolean {
   return (
     d?.schema === 2 &&
     typeof d.id === 'string' &&
+    (d.version === undefined ||
+      (!!d.version &&
+        typeof d.version.masterId === 'string' &&
+        d.version.masterId !== d.id &&
+        typeof d.version.company === 'string' &&
+        typeof d.version.role === 'string')) &&
     Number.isSafeInteger(d.revision) &&
     Number.isFinite(d.updated) &&
     typeof doc?.name === 'string' &&

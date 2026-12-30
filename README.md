@@ -27,7 +27,7 @@ Open the URL Vite prints in your terminal. Choose **Start creating** or go direc
 - **Discover experience** turns activities like tutoring, club events and volunteering into résumé entries. Choose **Discover** in Studio to add to an existing draft. Review the wording, dates and optional skills before saving.
 - **Select a section** to edit it alongside the live document. On a phone, tap **Done** to return to the page.
 - **Reorder entries and undo changes.** Switch between the single-column Classic layout and the two-column Modern layout without retyping your content.
-- **Keep separate drafts** for different applications. Each draft saves automatically in the current browser.
+- **Open Versions** next to a draft or in Studio to make an independent copy for an application. Compare it with the current master or another version, rename it, or duplicate it. Each copy saves in this browser. Editing a master leaves existing versions unchanged.
 
 <details>
 <summary>View the homepage, workspace and mobile editor</summary>

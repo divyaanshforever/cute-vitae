@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Versions } from './Versions'
 import { Discover } from './Discover'
 import { insertEntries } from '../resume/discovery'
 import {
+  Layers,
   Compass,
   Trash2,
   FilePlus2,
@@ -12,7 +14,7 @@ import {
 } from 'lucide-react'
 import { Brand } from '../ui/Brand'
 import { blank, type Resume, type Draft } from '../resume/model'
-import { list, remove } from '../storage/drafts'
+import { list, remove, HasVersions } from '../storage/drafts'
 import { Editor } from '../editor/Editor'
 import { example, Paper } from '../templates/Paper'
 import { Review } from '../imports/Review'
@@ -47,7 +49,11 @@ export default function Builder() {
     try {
       await remove(d)
       set((rows) => rows?.filter((row) => row.id !== d.id))
-    } catch {
+    } catch (error) {
+      if (error instanceof HasVersions) {
+        warn('This master has application versions. Remove them in Versions before deleting the master.')
+        return
+      }
       warn('Could not delete the draft. Refresh and check for changes in another tab.')
     }
   }
@@ -65,6 +71,7 @@ export default function Builder() {
         onAdd={(rows) => start(insertEntries(blank(), rows))}
       />
     )
+  const selected = drafts.find((d) => d.id === query.get('versions'))
   const choices = [
     { label: 'Start fresh', note: 'Open a blank résumé', Icon: FilePlus2, action: () => start(blank()) },
     {
@@ -84,14 +91,16 @@ export default function Builder() {
     <div className="wrap hub">
       <header>
         <Brand />
-        <a href={view ? '/builder' : '/'}>
+        <a href={view || selected ? '/builder' : '/'}>
           <ChevronLeft />
-          {view ? 'All drafts' : 'Home'}
+          {view || selected ? 'All drafts' : 'Home'}
         </a>
       </header>
       <main>
         {warning && <p role="alert">{warning}</p>}
-        {view === 'import' ? (
+        {selected ? (
+          <Versions drafts={drafts} initial={selected} />
+        ) : view === 'import' ? (
           <Review start={start} />
         ) : view === 'templates' ? (
           <>
@@ -144,20 +153,29 @@ export default function Builder() {
                   ? 'Saved only in this browser.'
                   : 'Your saved résumés will appear here on this device.'}
               </p>
-              {drafts.map((d) => (
-                <div className="row" key={d.id}>
-                  <a className="row" href={'/builder?id=' + d.id}>
-                    <b>{d.doc.name || 'Untitled résumé'}</b>
-                    <span>
-                      {d.doc.template} · {new Date(d.updated).toLocaleDateString()}
-                    </span>
-                    <ArrowUpRight />
-                  </a>
-                  <button aria-label={'Delete ' + d.doc.name} onClick={() => void forget(d)}>
-                    <Trash2 />
-                  </button>
-                </div>
-              ))}
+              {drafts
+                .filter((d) => !d.version)
+                .map((d) => (
+                  <div className="row" key={d.id}>
+                    <a className="row" href={'/builder?id=' + d.id}>
+                      <b>{d.doc.name || 'Untitled résumé'}</b>
+                      <span>
+                        {d.doc.template} · {new Date(d.updated).toLocaleDateString()}
+                      </span>
+                      <ArrowUpRight />
+                    </a>
+                    <button
+                      className="versionsLink"
+                      onClick={() => location.assign('/builder?versions=' + encodeURIComponent(d.id))}
+                    >
+                      <Layers />
+                      Versions {drafts.filter((row) => row.version?.masterId === d.id).length || ''}
+                    </button>
+                    <button aria-label={'Delete ' + d.doc.name} onClick={() => void forget(d)}>
+                      <Trash2 />
+                    </button>
+                  </div>
+                ))}
             </section>
           </>
         )}

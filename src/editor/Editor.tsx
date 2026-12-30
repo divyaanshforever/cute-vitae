@@ -9,7 +9,7 @@ import {
   Sparkles,
   Minimize2,
   LockKeyhole,
-  PanelsTopLeft,
+  Layers,
   Compass,
   Redo2,
   Undo2,
@@ -217,8 +217,20 @@ export function Editor({ draft }: { draft: Draft }) {
       <div className="status">
         <div className="studioNav">
           <small className="studioLabel">
-            <PanelsTopLeft /> Studio
+            {draft.version ? 'Application version' : 'Master résumé'}
           </small>
+          {!preview && (
+            <button
+              className="versionsLink"
+              disabled={status !== 'Saved on this device'}
+              onClick={() =>
+                location.assign('/builder?versions=' + encodeURIComponent(saved.current.id))
+              }
+            >
+              <Layers />
+              Versions
+            </button>
+          )}
           {!preview && (
             <button onClick={() => setDiscover(true)}>
               <Compass />
@@ -246,7 +258,12 @@ export function Editor({ draft }: { draft: Draft }) {
           <>
             <button
               onClick={() => {
-                saved.current = { ...saved.current, id: crypto.randomUUID(), revision: 0 }
+                saved.current = {
+                  ...saved.current,
+                  version: undefined,
+                  id: crypto.randomUUID(),
+                  revision: 0,
+                }
                 window.history.replaceState(null, '', '/builder?id=' + saved.current.id)
                 persist(doc)
               }}

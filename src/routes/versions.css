@@ -1,0 +1,309 @@
+.versions {
+  max-width: 990px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+.hub:has(.versions) main {
+  padding-top: 20px;
+}
+.versions .row,
+.vActions {
+  flex-wrap: wrap;
+}
+.versions .row > div {
+  min-width: 0;
+}
+.hub .versions h1 {
+  font-size: clamp(34px, 5vw, 49px);
+  margin: 0 0 8px;
+}
+.versions h2 {
+  font-size: 30px;
+  margin: 0;
+}
+.versions h3 {
+  font-size: 23px;
+  margin: 16px 0 4px;
+}
+.versions p {
+  margin: 0;
+  color: var(--muted);
+}
+.versions p[role='alert'] {
+  margin: 12px 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+.versions .vMaster {
+  background: #ffdc68;
+  color: #211f1b;
+  border: 1.5px solid #211f1b;
+  box-shadow: 0 3px #211f1b;
+  position: relative;
+  overflow: hidden;
+  margin: 28px 0 36px;
+  border-radius: 22px;
+  padding: 27px 34% 27px 4%;
+}
+.vMaster h2 {
+  margin-top: 9px;
+}
+.vMaster p {
+  color: inherit;
+  margin: 4px 0 17px;
+}
+.vMaster a,
+.vActions button,
+.versionsLink {
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  padding: 10px 16px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 700;
+}
+.vMaster a {
+  background: white;
+  border-color: #211f1b;
+}
+.vMaster a:hover {
+  background: #fff4cf;
+}
+.vArt {
+  position: absolute;
+  right: 6%;
+  top: 20%;
+  width: 160px;
+  height: 130px;
+  transform: rotate(10deg);
+}
+.vArt div,
+.vArt:before {
+  content: '';
+  position: absolute;
+  right: 12px;
+  width: 98px;
+  height: 126px;
+  border: 2px solid;
+  border-radius: 9px;
+  box-shadow: 3px 3px #211f1b;
+  background: #fffdf5;
+}
+.vArt:before {
+  background: #bda9ff;
+  transform: rotate(-26deg) translate(-27px, -9px);
+}
+.vArt:after {
+  content: '✦';
+  position: absolute;
+  font-size: 36px;
+  right: -13px;
+  top: -28px;
+}
+.vArt div:before {
+  content: '';
+  position: absolute;
+  inset: 19px 14px 27px;
+  background: repeating-linear-gradient(#211f1b 0 2px, transparent 2px 13px);
+}
+.vArt img {
+  width: 86px;
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+  transform: rotate(-23deg);
+}
+.vGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 17px;
+}
+.versions article,
+.vEmpty,
+.versions form {
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 22px;
+}
+.versions article {
+  display: flex;
+  flex-direction: column;
+}
+.vEmpty {
+  text-align: center;
+  margin-top: 20px;
+  padding: 32px;
+  border-style: dashed;
+}
+.vEmpty svg.lucide {
+  width: 34px;
+  height: 34px;
+}
+.vLocal,
+.vDate {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.vDate {
+  margin-right: auto;
+}
+.vMonogram {
+  background: #e3dcff;
+  color: #211f1b;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font: 800 25px var(--display);
+}
+.vGrid article:nth-child(even) .vMonogram {
+  background: #cbefd9;
+}
+.versions article .row {
+  gap: 5px;
+}
+.vMonogram + .vDate {
+  margin-left: 7px;
+}
+.versions article p {
+  margin-bottom: 22px;
+}
+.vActions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+}
+.vActions button.primary,
+.vActions a.primary {
+  background: var(--gold);
+  border: 1.5px solid #211f1b;
+  font-size: 14px;
+  padding: 10px 15px;
+}
+.vActions button[aria-label] {
+  padding: 11px;
+}
+.versions form {
+  max-width: 670px;
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 40px);
+}
+.versions form h1 {
+  margin-top: 10px;
+}
+.versions label {
+  display: block;
+  margin: 22px 0;
+  font-weight: 650;
+  font-size: 14px;
+  max-width: 600px;
+}
+.versions label input,
+.versions label select {
+  margin-top: 7px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.versions .vGrid label {
+  margin: 0;
+}
+.vBack {
+  margin-bottom: 20px;
+}
+.vDiff {
+  margin-top: 16px;
+}
+.vDiff .vGrid div {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 16px;
+  white-space: pre-wrap;
+}
+.vDiff .vGrid div + div {
+  background: color-mix(in srgb, var(--gold) 17%, var(--surface));
+}
+.vDiff small {
+  display: block;
+  margin-bottom: 9px;
+}
+.editor .studioNav .versionsLink {
+  background: var(--surface);
+  color: var(--ink);
+}
+@media (max-width: 780px) {
+  .vGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vArt {
+    transform: scale(0.8) rotate(10deg);
+    right: 2%;
+  }
+  .versions button {
+    min-height: 44px;
+  }
+  .drafts > .row {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .drafts > .row > a.row {
+    flex-basis: 100%;
+    padding-bottom: 8px;
+  }
+  .drafts > .row {
+    margin-bottom: 15px;
+  }
+  .drafts > .row > button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 520px) {
+  .vArt {
+    display: none;
+  }
+  .versions .vMaster,
+  .versions article {
+    padding: 18px;
+  }
+  .editor .studioNav button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .editor .studioNav button svg,
+  .editor .status span svg {
+    display: none;
+  }
+  .editor .status {
+    gap: 5px;
+    font-size: 11px;
+  }
+  .vActions {
+    gap: 6px;
+  }
+  .vActions a.primary,
+  .vActions button {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 520px) {
+  .vActions a.primary svg,
+  .vActions button:not([aria-label]) svg {
+    display: none;
+  }
+  .vActions button[aria-label] {
+    padding: 9px;
+  }
+  .versions .vActions a.primary {
+    min-height: 44px;
+  }
+}
