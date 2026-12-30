@@ -6,7 +6,7 @@ export function LetterPaper({ doc, letter }: { doc: Resume; letter: Letter }) {
   const profile = doc.items[0]
   const subject = [letter.role, letter.company].filter((s) => s.trim()).join(' · ')
   return (
-    <Paper doc={{ ...doc, items: [profile] }}>
+    <Paper doc={{ ...doc, photo: undefined, items: [profile] }}>
       <div className="letterCopy">
         {letter.date && <div className="letterDate">{letter.date}</div>}
         {subject && <div className="category">{subject}</div>}

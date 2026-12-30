@@ -31,6 +31,7 @@ export const sizes = ['Small', 'Standard', 'Large'] as const
 export const accents = { Classic: 'Ink', Modern: 'Pine', Editorial: 'Clay', Studio: 'Indigo' } as const
 export const colors = { Ink: '#24242c', Pine: '#155e55', Indigo: '#484998', Clay: '#984836' }
 export type Resume = {
+  photo?: 'blank' | `data:image/jpeg;base64,${string}`
   letter?: Letter
   font?: (typeof fonts)[number]
   size?: (typeof sizes)[number]
@@ -75,6 +76,11 @@ export function valid(d: Draft): boolean {
     Number.isSafeInteger(d.revision) &&
     Number.isFinite(d.updated) &&
     typeof doc?.name === 'string' &&
+    (doc.photo === undefined ||
+      doc.photo === 'blank' ||
+      (typeof doc.photo === 'string' &&
+        doc.photo.length < 1000000 &&
+        /^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(doc.photo))) &&
     (doc.letter === undefined || validLetter(doc.letter)) &&
     templates.includes(doc.template) &&
     (doc.font === undefined || fonts.includes(doc.font)) &&

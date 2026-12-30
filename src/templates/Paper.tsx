@@ -79,7 +79,7 @@ export function Paper({
   active?: string
   select?: (id: string) => void
 }) {
-  const rows = doc.items.filter((i) => select || hasData(i))
+  const rows = doc.items.filter((i) => select || hasData(i) || (i.kind === 'Profile' && doc.photo))
   return (
     <article
       className={'paper ' + doc.template + (doc.compact ? ' compact' : '')}
@@ -184,7 +184,7 @@ export function Paper({
         )
         const className =
           'block ' +
-          (profile ? 'profile ' : '') +
+          (profile ? (doc.photo ? 'profile withPhoto ' : 'profile ') : '') +
           (active === id ? 'selected ' : '') +
           (show ? 'first ' : '')
         return (
@@ -200,6 +200,13 @@ export function Paper({
               </button>
             )}
             {content}
+            {profile &&
+              doc.photo &&
+              (doc.photo === 'blank' ? (
+                <span className="passportSlot" role="img" aria-label="Blank photo space" />
+              ) : (
+                <img className="passportSlot" src={doc.photo} alt="Profile photograph" />
+              ))}
           </div>
         )
       })}

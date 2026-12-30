@@ -1,0 +1,99 @@
+.photoControl {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  margin-top: 16px;
+  border-radius: 15px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.photoControl button[role='switch'] {
+  width: 100%;
+  padding: 5px 0;
+  justify-content: flex-start;
+  font-size: 14px;
+}
+.photoControl button[role='switch']:enabled:hover {
+  background: transparent;
+}
+.photoSwitch {
+  width: 38px;
+  height: 22px;
+  padding: 3px;
+  margin-left: auto;
+  border-radius: 22px;
+  background: #86857e;
+}
+.photoSwitch:before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #0003;
+}
+[aria-checked='true'] .photoSwitch {
+  background: var(--gold);
+}
+[aria-checked='true'] .photoSwitch:before {
+  transform: translateX(16px);
+  background: #25231f;
+}
+.photoChoice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0;
+  color: var(--muted);
+}
+.photoChoice b {
+  color: var(--ink);
+}
+.photoChoice span,
+.photoChoice img {
+  width: 49px;
+  height: 63px;
+  border-radius: 4px;
+}
+.photoChoice span {
+  background: white;
+  border: 1px dashed #89867a;
+}
+.photoControl p {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.photoControl [role='alert'] {
+  color: var(--bad, var(--ink));
+  font-weight: 600;
+}
+.photoControl .photoUpload {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 22px;
+}
+.cropDialog {
+  width: min(92vw, 380px);
+  max-height: 92dvh;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 22px;
+}
+.cropDialog::backdrop {
+  background: #15130e85;
+}
+.cropDialog canvas {
+  display: block;
+  width: min(60%, 24vh);
+  height: auto;
+  margin: 0 auto;
+  outline: 1px solid var(--line);
+}
+.cropDialog input[type='range'] {
+  display: block;
+  padding: 0;
+  accent-color: #b68300;
+  cursor: pointer;
+}

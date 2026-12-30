@@ -56,3 +56,17 @@ test('design survives copying and letters stay with their application', async ()
   expect(next.doc.font).toBe('Serif')
   expect(d.doc.letter.company).toBe('Orchid')
 })
+test('photo preferences copy independently and external URLs are rejected', () => {
+  const d = master()
+  d.doc.photo = 'blank'
+  expect(valid(d)).toBe(true)
+  const next = copyVersion(d, '', '', '')
+  expect(next.doc.photo).toBe('blank')
+  delete next.doc.photo
+  expect(differences(d.doc, next.doc)).toEqual([
+    { label: 'Passport photo', before: 'Blank space', after: 'Off' },
+  ])
+  expect(
+    valid({ ...d, doc: { ...d.doc, photo: 'https://example.org/photo.jpg' } } as unknown as Draft),
+  ).toBe(false)
+})

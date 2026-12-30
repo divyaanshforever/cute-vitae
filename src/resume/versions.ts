@@ -30,6 +30,14 @@ export function differences(base: Resume, copy: Resume) {
   compare('Template', base.template, copy.template)
   compare('Typeface', base.font ?? 'Default', copy.font ?? 'Default')
   compare('Text size', base.size ?? 'Standard', copy.size ?? 'Standard')
+  const photoLabel = (doc: Resume) =>
+    !doc.photo ? 'Off' : doc.photo === 'blank' ? 'Blank space' : 'Uploaded photo'
+  if (base.photo !== copy.photo)
+    compare(
+      'Passport photo',
+      photoLabel(base),
+      photoLabel(copy) === photoLabel(base) ? 'Replaced photo' : photoLabel(copy),
+    )
   compare('Accent', base.color, copy.color)
   compare('Spacing', base.compact ? 'Compact' : 'Regular', copy.compact ? 'Compact' : 'Regular')
   const left = new Map(base.items.map((i) => [i.id, i]))

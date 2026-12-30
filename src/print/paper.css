@@ -370,3 +370,28 @@
   display: block;
   color: var(--accent);
 }
+
+.paper .profile.withPhoto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(35mm, 31%);
+  align-items: start;
+  gap: 5%;
+}
+.paper .withPhoto .passportSlot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 7/9;
+  background: white;
+}
+.paper .withPhoto span.passportSlot {
+  border: 1px dashed #aba99f;
+}
+:is(.printProbe, .printOnly) .paper .profile.withPhoto {
+  grid-template-columns: minmax(0, 1fr) 35mm;
+}
+:is(.printProbe, .printOnly) .paper .passportSlot {
+  height: 45mm;
+}
+:is(.printProbe, .printOnly) .paper span.passportSlot {
+  border: 0.2mm solid #ccc;
+}

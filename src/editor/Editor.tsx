@@ -1,3 +1,4 @@
+import { PhotoControl } from './Photo'
 import { LetterEditor } from './LetterEditor'
 import { LetterPaper } from '../templates/LetterPaper'
 import { newLetter } from '../resume/letter'
@@ -142,7 +143,7 @@ export function Editor({ draft }: { draft: Draft }) {
     if (matchMedia('(max-width:780px)').matches) window.scrollTo(0, 0)
     const control = field
       ? pane.querySelector<HTMLElement>('[data-field="' + field + '"] :is(input,textarea,select)')
-      : pane.querySelector<HTMLElement>('input,textarea')
+      : pane.querySelector<HTMLElement>('input:not([hidden]),textarea')
     control?.focus({ preventScroll: !field })
     if (control instanceof HTMLTextAreaElement && focusRequest.line !== undefined) {
       const lines = control.value.split('\n')
@@ -558,6 +559,9 @@ export function Editor({ draft }: { draft: Draft }) {
                   />
                 ) : (
                   <>
+                    {item.kind === 'Profile' && (
+                      <PhotoControl photo={doc.photo} change={(photo) => edit({ ...doc, photo })} />
+                    )}
                     {fields[item.kind].map((field) => {
                       const key = item.id + field
                       const value = item.values[field] ?? ''
