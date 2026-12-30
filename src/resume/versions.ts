@@ -56,6 +56,28 @@ export function differences(base: Resume, copy: Resume) {
   for (const row of [...base.items, ...copy.items.filter((i) => !left.has(i.id))]) {
     const a = left.get(row.id),
       b = right.get(row.id)
+    if (row.kind === 'GitHub activity') {
+      const summary = (item: typeof a) => {
+        const data = item?.activity
+        if (!data) return item ? 'Not loaded' : ''
+        return [
+          '@' + data.login,
+          data.start,
+          data.counts.length + ' days',
+          data.counts.reduce((sum, count) => sum + count, 0) + ' contributions',
+          data.palette,
+          data.include ? 'Included' : 'Studio only',
+          data.days ? 'Active days' : '',
+          data.total ? 'Total' : '',
+          data.streak ? 'Streak' : '',
+          data.link ? 'Link' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      }
+      compare(row.kind, summary(a), summary(b))
+      continue
+    }
     const title = (b ?? a)?.values[fields[row.kind][0]]
     const label =
       row.kind + (title && !['Profile', 'Skills', 'Summary'].includes(row.kind) ? ' · ' + title : '')

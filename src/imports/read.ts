@@ -7,7 +7,9 @@ export function parse(text: string) {
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean)
-  const headings = new Map<string, Kind>(kinds.map((k) => [k.toLowerCase(), k]))
+  const headings = new Map<string, Kind>(
+    kinds.filter((k) => k !== 'GitHub activity').map((k) => [k.toLowerCase(), k]),
+  )
   for (const [alias, kind] of Object.entries({
     'work experience': 'Experience',
     'professional experience': 'Experience',

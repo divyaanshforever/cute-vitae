@@ -1,3 +1,4 @@
+import { ActivityGraph } from './ActivityGraph'
 import type { Finding } from '../resume/checkup'
 import { PenLine } from 'lucide-react'
 import { destination } from '../resume/validation'
@@ -46,6 +47,7 @@ export const example: Resume = {
   ],
 }
 export function hasData(item: Entry) {
+  if (item.kind === 'GitHub activity') return !!item.activity?.include
   return Object.values(item.values).some((v) => v.trim())
 }
 function contact(field: string, value: string, interactive: boolean) {
@@ -94,8 +96,19 @@ export function Paper({
           ['Summary', 'Highlights', 'Details', 'Skills'].includes(k),
         )
         const title = kind === 'Custom' ? v.Heading : first === bodyKey ? '' : v[first]
-        const subtitle = kind === 'Custom' || !second || second === bodyKey ? '' : v[second]
-        const meta = rest.filter((k) => k !== bodyKey && k !== 'Dates' && v[k]?.trim())
+        const project = kind === 'Projects'
+        const subtitleField = project && !v['Live site']?.trim() ? 'Link' : second
+        const subtitle =
+          kind === 'Custom' || !subtitleField || subtitleField === bodyKey ? '' : v[subtitleField]
+        const meta = rest.filter(
+          (k) => k !== bodyKey && k !== 'Dates' && !(project && k === 'Link') && v[k]?.trim(),
+        )
+        const extraLink =
+          project &&
+          subtitleField === 'Live site' &&
+          v.Link?.trim() &&
+          (!destination('Link', v.Link) ||
+            destination('Link', v.Link) !== destination('Live site', subtitle))
         const duration =
           v.Dates && ['Experience', 'Education', 'Projects'].includes(kind)
             ? timing(v.Dates).duration
@@ -148,7 +161,7 @@ export function Paper({
               )}
               {subtitle && (
                 <div className="subtitle">
-                  {marked(second!, subtitle, contact(second!, subtitle, links))}
+                  {marked(subtitleField!, subtitle, contact(subtitleField!, subtitle, links))}
                 </div>
               )}
               {!!meta.length && (
@@ -173,6 +186,11 @@ export function Paper({
                     : v[bodyKey]}
                 </div>
               )}
+              {extraLink && (
+                <div className="meta projectSource">
+                  {marked('Link', v.Link, contact('Link', v.Link, links))}
+                </div>
+              )}
               {marks
                 .filter((f) => !v[f.field]?.trim() && !(f.field === 'Dates' && title))
                 .map((f) => pin(f, '+ ' + f.field))}
@@ -185,6 +203,7 @@ export function Paper({
         const className =
           'block ' +
           (profile ? (doc.photo ? 'profile withPhoto ' : 'profile ') : '') +
+          (kind === 'GitHub activity' ? 'ghBlock ' : '') +
           (active === id ? 'selected ' : '') +
           (show ? 'first ' : '')
         return (
@@ -199,7 +218,16 @@ export function Paper({
                 {active === id && <PenLine aria-hidden="true" />}
               </button>
             )}
-            {content}
+            {kind === 'GitHub activity' ? (
+              <ActivityGraph
+                data={item.activity}
+                accent={colors[doc.color]}
+                links={links}
+                editing={!!select}
+              />
+            ) : (
+              content
+            )}
             {profile &&
               doc.photo &&
               (doc.photo === 'blank' ? (

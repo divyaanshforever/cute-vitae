@@ -1,0 +1,87 @@
+.ghOptions {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ghOptions p {
+  margin: 7px 0;
+  font-size: 12px;
+}
+.ghOptions [role='alert'] {
+  color: var(--ink);
+  font-weight: bold;
+}
+.ghOptions select {
+  margin-top: 6px;
+}
+.ghOptions fieldset {
+  margin: 16px 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.ghOptions legend {
+  font-weight: 700;
+}
+.ghSaved {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 13px;
+  margin: 12px 0;
+}
+.ghThemes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 8px 0 13px;
+}
+.ghThemes button {
+  display: grid;
+  border: 1px solid var(--line);
+  padding: 12px 2px;
+  font-size: 12px;
+}
+.ghThemes span {
+  display: flex;
+  gap: 2px;
+}
+.ghThemes button[aria-pressed='true'] {
+  outline: 2px solid #d99d05;
+  outline-offset: -2px;
+  background: #fff8da;
+  color: #231e16;
+}
+.ghOptions button[role='switch'] {
+  width: 100%;
+  padding: 10px 3px;
+  justify-content: space-between;
+}
+.ghSwitch {
+  width: 34px;
+  border-radius: 18px;
+  padding: 3px;
+  background: #86857e;
+}
+.ghSwitch:before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 100%;
+  background: white;
+}
+[aria-checked='true'] .ghSwitch {
+  background: var(--gold);
+}
+[aria-checked='true'] .ghSwitch:before {
+  transform: translateX(14px);
+  background: #211f1b;
+}
+.panel button.ghAdd {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--bg);
+  font-size: 13px;
+  margin: 6px 0 14px;
+}

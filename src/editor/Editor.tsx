@@ -1,3 +1,5 @@
+import { RepositoryImport } from './RepositoryImport'
+import { ActivityEditor } from './ActivityEditor'
 import { PhotoControl } from './Photo'
 import { LetterEditor } from './LetterEditor'
 import { LetterPaper } from '../templates/LetterPaper'
@@ -188,10 +190,21 @@ export function Editor({ draft }: { draft: Draft }) {
   }
   function add(kind: Kind) {
     const existing = doc.items.find((i) => i.kind === kind)
-    if (existing && (kind === 'Profile' || kind === 'Summary')) return select(existing.id)
+    if (existing && (kind === 'Profile' || kind === 'Summary' || kind === 'GitHub activity'))
+      return select(existing.id)
     const row = entry(kind)
     edit(insertEntries(doc, [row]))
     select(row.id)
+  }
+  function saveActivity(activity: NonNullable<typeof item.activity>) {
+    // A response may arrive after a different edit, removal or undo.
+    setHistory((h) => {
+      if (!h.current.items.includes(item)) return h
+      return change(h, {
+        ...h.current,
+        items: h.current.items.map((row) => (row === item ? { ...row, activity } : row)),
+      })
+    })
   }
   function undo(redo = false) {
     setHistory((h) => travel(h, redo))
@@ -540,7 +553,12 @@ export function Editor({ draft }: { draft: Draft }) {
                     </option>
                   ))}
                 </select>
-                {mode === 'Coach' ? (
+                {mode === 'Coach' && item.kind === 'GitHub activity' ? (
+                  <p>
+                    GitHub activity comes from your public calendar. Select a writing section to use
+                    Coach.
+                  </p>
+                ) : mode === 'Coach' ? (
                   <Coach
                     pending={wording[item.id]}
                     revise={(draft) => setWording((prev) => ({ ...prev, [item.id]: draft }))}
@@ -559,6 +577,29 @@ export function Editor({ draft }: { draft: Draft }) {
                   />
                 ) : (
                   <>
+                    {item.kind === 'Projects' && (
+                      <RepositoryImport
+                        key={item.id}
+                        values={item.values}
+                        apply={(changes) =>
+                          edit({
+                            ...doc,
+                            items: doc.items.map((row) =>
+                              row === item ? { ...row, values: { ...row.values, ...changes } } : row,
+                            ),
+                          })
+                        }
+                      />
+                    )}
+                    {item.kind === 'GitHub activity' && (
+                      <ActivityEditor
+                        key={item.id + (item.activity?.updated ?? '')}
+                        activity={item.activity}
+                        profile={doc.items[0].values.GitHub ?? ''}
+                        accent={colors[doc.color]}
+                        save={saveActivity}
+                      />
+                    )}
                     {item.kind === 'Profile' && (
                       <PhotoControl photo={doc.photo} change={(photo) => edit({ ...doc, photo })} />
                     )}
@@ -585,7 +626,9 @@ export function Editor({ draft }: { draft: Draft }) {
                       return (
                         <div key={key} data-field={field}>
                           <label>
-                            {field}
+                            {item.kind === 'Projects' && field === 'Link'
+                              ? 'Repository or other link'
+                              : field}
                             {options ? (
                               <select
                                 aria-label={field}
@@ -623,6 +666,14 @@ export function Editor({ draft }: { draft: Draft }) {
                         </div>
                       )
                     })}
+                    {item.kind === 'Projects' && (
+                      <button className="ghAdd" onClick={() => add('GitHub activity')}>
+                        <Layers />
+                        {doc.items.some((row) => row.kind === 'GitHub activity')
+                          ? 'Edit GitHub activity'
+                          : 'Add GitHub activity'}
+                      </button>
+                    )}
                     {index > 0 && (
                       <div className="row manage">
                         <button

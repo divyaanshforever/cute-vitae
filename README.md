@@ -32,6 +32,8 @@ Choose **Tailor** on a version with a job listing. Review each skill, move an ex
 - **Start fresh, import a résumé or browse templates.** Template examples open as empty drafts so sample details stay out of your PDF.
 - **Discover experience** turns activities like tutoring, club events and volunteering into résumé entries. Choose **Discover** in Studio to add to an existing draft. Review the wording, dates and optional skills before saving.
 - **Select a section** to edit it alongside the live document. On a phone, tap **Done** to return to the page.
+- **Import from GitHub** in Projects to fill a project from a public repository. Paste its URL, review the suggested fields and choose **Fill project**. Existing values are unchecked. When GitHub lists a homepage, the website appears below the project name and the repository address follows the description. Both URLs are clickable in the PDF and readable on paper. Confirm the suggested dates against your own work and add your contribution to the description. Undo reverses the entire import.
+- **Add GitHub activity** from Projects or **Add section**. Confirm the profile username, choose a calendar year or the last 12 months, then select **Load activity**. Use **Refresh activity** to update the snapshot. Reorder it like any other section, change colours and statistics, or switch off **Include in PDF** to keep it in Studio only.
 - **Turn on Passport photo** in Profile to reserve a 35 × 45 mm space at the top right. Print at actual size (100%) to attach a physical photo. Or choose **Upload photo**, adjust the crop and select **Use photo**. The cropped image stays in your local draft and appears in the résumé PDF. Cover letters omit the photo. Turning the switch off removes the photo and its space from this draft.
 - **Choose Design** to try Classic, Modern, Editorial or Studio. Adjust the typeface, text size, accent and spacing. Check the A4 page fit after changing the layout.
 - **Choose Cover letter** to write a matching letter. Start from an application version to prefill the role and company. Insert an example from your résumé, edit it and choose **Preview letter**. **Export PDF** prints the letter separately. Return to the résumé to export it. Letters save locally with their draft and new versions start with a fresh letter.
@@ -67,6 +69,10 @@ Choose **Export PDF** from Studio or **Review PDF** from Checkup. Review the cle
 
 Cute Vitae reads files locally and stores drafts in IndexedDB. Drafts stay in the browser profile where you created them. If two tabs edit the same draft, you can save a separate copy to preserve both versions.
 
+Project import requests public metadata and languages directly from GitHub using the repository owner and name. If a description is missing, it also requests the README for a short summary. The rest of the résumé stays in the browser.
+
+Loading or refreshing GitHub activity sends the selected username and period to Cute Vitae’s GitHub endpoint. It reads the public calendar from GitHub without a token. The graph represents the whole profile. Private repository details are unavailable. The daily counts and colours are saved with the local draft. Viewing, printing or reopening a saved graph makes no GitHub request.
+
 **Clearing site data removes local drafts.** Private browsing may also discard them when the window closes. If storage is unavailable, export a PDF before leaving. On shared devices, delete your draft from the workspace when you finish.
 
 ## Development
@@ -94,6 +100,8 @@ npm run test:e2e
 The suite covers editing, mobile layouts, file imports, draft recovery and conflicting saves. PDF generation and pagination checks run in Chromium.
 
 ### Checks and deployment
+
+The build includes a [Cloudflare Pages Worker](https://developers.cloudflare.com/pages/functions/advanced-mode/) for `POST /api/github-activity`. Development and preview use the same handler. Static-only hosting can display saved graphs but needs this endpoint to load new snapshots. GitHub may change its calendar markup or limit requests. Incomplete responses leave the previous snapshot untouched.
 
 [GitHub Actions](https://github.com/divyaanshforever/cute-vitae/actions/workflows/checks.yml) runs unit tests, builds the app and runs browser tests on pushes and pull requests. After checks pass on `redesign/v2`, the deployment job publishes the tested `dist/` files to [Cloudflare Pages](https://cute-vitae.pages.dev/). Pull requests and other branches never publish to production.
 

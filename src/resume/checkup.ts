@@ -56,6 +56,10 @@ export function checkResume(doc: Resume, job?: Job) {
     findings.push({ key, id: item.id, field, line, title, detail, action, blocking })
   }
   for (const item of entries) {
+    if (item.kind === 'GitHub activity') {
+      if (!item.activity) empty++
+      continue
+    }
     const v = item.values
     const name = v[fields[item.kind][0]]?.trim() || item.kind
     for (const field of fields[item.kind]) {

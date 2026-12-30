@@ -1,3 +1,4 @@
+import { validActivity, type Activity } from './activity'
 import { validLetter, type Letter } from './letter'
 import { validJob, type Job } from './jobs'
 export const fields = {
@@ -14,16 +15,17 @@ export const fields = {
   Summary: ['Summary'],
   Experience: ['Job title', 'Company', 'Location', 'Employment type', 'Dates', 'Highlights'],
   Education: ['Degree', 'School', 'Location', 'Dates', 'Details'],
-  Projects: ['Project name', 'Link', 'Dates', 'Details'],
+  Projects: ['Project name', 'Live site', 'Link', 'Dates', 'Details'],
   Skills: ['Category', 'Skills'],
   Certifications: ['Certificate', 'Issuer', 'Dates', 'Link'],
   Languages: ['Language', 'Proficiency'],
   Awards: ['Award', 'Organization', 'Dates', 'Details'],
+  'GitHub activity': [] as string[],
   Custom: ['Section name', 'Heading', 'Dates', 'Details'],
 } as const
 export type Kind = keyof typeof fields
 export const kinds = Object.keys(fields) as Kind[]
-export type Entry = { id: string; kind: Kind; values: Record<string, string> }
+export type Entry = { activity?: Activity; id: string; kind: Kind; values: Record<string, string> }
 export const templates = ['Classic', 'Modern', 'Editorial', 'Studio'] as const
 export type Template = (typeof templates)[number]
 export const fonts = ['Default', 'Sans', 'Serif', 'Humanist'] as const
@@ -89,11 +91,13 @@ export function valid(d: Draft): boolean {
     Object.hasOwn(colors, doc.color) &&
     Array.isArray(doc.items) &&
     doc.items[0]?.kind === 'Profile' &&
+    doc.items.filter((i) => i?.kind === 'GitHub activity').length <= 1 &&
     doc.items.every(
       (i) =>
         i &&
         typeof i.id === 'string' &&
         kinds.includes(i.kind) &&
+        (i.activity === undefined || (i.kind === 'GitHub activity' && validActivity(i.activity))) &&
         i.values &&
         typeof i.values === 'object' &&
         Object.entries(i.values).every(

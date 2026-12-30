@@ -1,0 +1,95 @@
+.paper .block.ghBlock:not(.profile) {
+  display: block;
+  break-inside: avoid;
+  white-space: normal;
+}
+.paper .ghContent {
+  container-type: inline-size;
+}
+.paper .ghContent .ghHeading,
+.ghStats,
+.ghFooter {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4em 1em;
+  flex-wrap: wrap;
+}
+.paper .ghHeading {
+  border-top: 1px solid var(--accent);
+  padding: 0.65em 0;
+}
+.paper .ghBlock .ghHeading .category {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.paper.Modern .block.ghBlock.first {
+  padding-top: 0;
+}
+.paper.Modern .ghHeading,
+.paper.Studio .ghHeading {
+  border: none;
+}
+.paper.Editorial .ghHeading {
+  border-top: 3px double var(--accent);
+}
+.paper .ghHeading a {
+  font-size: 0.9em;
+  font-weight: 600;
+  min-width: 0;
+}
+.ghStats {
+  justify-content: flex-start;
+  color: #50545a;
+  font-size: 0.92em;
+  margin-bottom: 0.55em;
+}
+.ghStats b {
+  font-size: 1.14em;
+  color: #202226;
+}
+.ghMonths {
+  pointer-events: none;
+  position: relative;
+  height: 1.55em;
+}
+.ghMonths span {
+  position: absolute;
+}
+.ghMonths,
+.ghFooter {
+  color: #51545c;
+  font-size: 0.8em;
+}
+.paper .ghContent svg.ghGrid {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.ghFooter {
+  margin-top: 0.35em;
+}
+.ghFooter span:last-child {
+  display: flex;
+  gap: 0.2em;
+  align-items: center;
+}
+.ghFooter i,
+.ghOptions i {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 0.15em;
+  display: inline-block;
+}
+.ghOmitted {
+  color: #7c5014;
+  font-weight: 600;
+  font-size: 0.85em;
+}
+@container (max-width:350px) {
+  .ghMonths span:nth-child(even) {
+    display: none;
+  }
+}

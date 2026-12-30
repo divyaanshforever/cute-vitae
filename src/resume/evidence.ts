@@ -29,6 +29,7 @@ const related: Record<string, string[]> = {
   'User research': ['Usability testing'],
 }
 const searchFields: Record<Kind, string[]> = {
+  'GitHub activity':[],
   Profile: ['Professional title'],
   Summary: ['Summary'],
   Experience: ['Job title', 'Highlights'],

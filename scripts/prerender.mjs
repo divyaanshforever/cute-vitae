@@ -12,3 +12,18 @@ await writeFile(
   'dist/index.html',
   shell.replace('<div id="root"></div>', () => '<div id="root">' + landing + '</div>'),
 )
+
+// Keep GitHub requests on a single Pages route and static assets on the CDN.
+const { build } = await import('vite')
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    emptyOutDir: false,
+    lib: { entry: 'src/server/pages.ts', formats: ['es'], fileName: () => '_worker.js' },
+  },
+})
+await writeFile(
+  'dist/_routes.json',
+  JSON.stringify({ version: 1, include: ['/api/github-activity'], exclude: [] }),
+)

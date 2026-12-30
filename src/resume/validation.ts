@@ -37,6 +37,7 @@ export const hints: Record<string, string> = {
   LinkedIn: 'linkedin.com/in/your-name',
   GitHub: 'github.com/username',
   Website: 'yourname.com',
+  'Live site': 'https://project.example.com',
   Link: 'https://example.com/project',
 }
 export function choice(field: string, raw: string) {

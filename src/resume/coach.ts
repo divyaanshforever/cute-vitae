@@ -23,6 +23,7 @@ export function tighten(text: string) {
 }
 
 export const targets = {
+  'GitHub activity':'',
   Profile: 'Professional title',
   Experience: 'Highlights',
   Projects: 'Details',
@@ -40,6 +41,7 @@ export type Answer =
 export type Answers = Partial<Record<Answer, string>>
 type Question = { key: Answer; title: string; hint: string; placeholder: string }
 const opening: Record<Kind, string> = {
+  'GitHub activity':'',
   Profile: 'What role are you targeting?',
   Experience: 'What did you work on?',
   Projects: 'What did you build or deliver?',

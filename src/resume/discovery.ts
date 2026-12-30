@@ -125,7 +125,9 @@ export function discoveredEntries(s: Story, description: string): Entry[] {
 export function insertEntries(doc: Resume, rows: Entry[]): Resume {
   const items = doc.items.slice()
   for (const row of rows) {
-    const last = items.findLastIndex((item) => item.kind === row.kind)
+    const last = items.findLastIndex(
+      (item) => item.kind === (row.kind === 'GitHub activity' ? 'Projects' : row.kind),
+    )
     items.splice(last < 0 ? items.length : last + 1, 0, row)
   }
   return { ...doc, items }
