@@ -13,7 +13,7 @@ import {
   ChevronLeft,
 } from 'lucide-react'
 import { Brand } from '../ui/Brand'
-import { blank, type Resume, type Draft } from '../resume/model'
+import { templates, accents, blank, type Resume, type Draft } from '../resume/model'
 import { list, remove, HasVersions } from '../storage/drafts'
 import { Editor } from '../editor/Editor'
 import { example, Paper } from '../templates/Paper'
@@ -108,16 +108,13 @@ export default function Builder() {
             <h1>Pick your starting point.</h1>
             <p>Examples only. Your draft starts empty, and you can switch designs anytime.</p>
             <div className="gallery">
-              {(['Classic', 'Modern'] as const).map((t) => (
+              {templates.map((t) => (
                 <button className="tile" key={t} onClick={() => start(blank(t))}>
                   <div className="row">
                     Use {t}
                     <ArrowUpRight />
                   </div>
-                  <Paper
-                    links={false}
-                    doc={{ ...example, template: t, color: t === 'Classic' ? 'Ink' : 'Pine' }}
-                  />
+                  <Paper links={false} doc={{ ...example, template: t, color: accents[t] }} />
                 </button>
               ))}
             </div>

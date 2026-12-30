@@ -37,3 +37,22 @@ test('comparison includes new, removed and reordered entries and styling', () =>
     'Education added',
   ])
 })
+test('design survives copying and letters stay with their application', async () => {
+  const { newLetter, examples } = await import('../../src/resume/letter')
+  const d = master()
+  d.doc.template = 'Editorial'
+  d.doc.font = 'Serif'
+  d.doc.size = 'Large'
+  d.doc.letter = { ...newLetter(), company: 'Orchid', body: 'Prior application' }
+  d.doc.items.push(entry('Projects', { Details: '• Built a map.\n\nTested 4 routes.' }))
+  expect(examples(d.doc)).toEqual(['Built a map.', 'Tested 4 routes.'])
+  expect(valid(d)).toBe(true)
+  expect(
+    valid({ ...d, doc: { ...d.doc, letter: { ...d.doc.letter, body: 1 } } } as unknown as Draft),
+  ).toBe(false)
+  const next = copyVersion(d, '', 'Orbit', 'Designer')
+  expect(next.doc.letter).toBeUndefined()
+  expect(newLetter(next.version)).toMatchObject({ role: 'Designer', company: 'Orbit', body: '' })
+  expect(next.doc.font).toBe('Serif')
+  expect(d.doc.letter.company).toBe('Orchid')
+})

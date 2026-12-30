@@ -1,3 +1,4 @@
+import { validLetter, type Letter } from './letter'
 import { validJob, type Job } from './jobs'
 export const fields = {
   Profile: [
@@ -23,9 +24,16 @@ export const fields = {
 export type Kind = keyof typeof fields
 export const kinds = Object.keys(fields) as Kind[]
 export type Entry = { id: string; kind: Kind; values: Record<string, string> }
-export type Template = 'Classic' | 'Modern'
+export const templates = ['Classic', 'Modern', 'Editorial', 'Studio'] as const
+export type Template = (typeof templates)[number]
+export const fonts = ['Default', 'Sans', 'Serif', 'Humanist'] as const
+export const sizes = ['Small', 'Standard', 'Large'] as const
+export const accents = { Classic: 'Ink', Modern: 'Pine', Editorial: 'Clay', Studio: 'Indigo' } as const
 export const colors = { Ink: '#24242c', Pine: '#155e55', Indigo: '#484998', Clay: '#984836' }
 export type Resume = {
+  letter?: Letter
+  font?: (typeof fonts)[number]
+  size?: (typeof sizes)[number]
   compact?: boolean
   name: string
   template: Template
@@ -48,7 +56,7 @@ export function blank(template: Template = 'Classic'): Resume {
   return {
     name: 'Untitled résumé',
     template,
-    color: template === 'Classic' ? 'Ink' : 'Pine',
+    color: accents[template],
     items: [entry('Profile')],
   }
 }
@@ -67,7 +75,10 @@ export function valid(d: Draft): boolean {
     Number.isSafeInteger(d.revision) &&
     Number.isFinite(d.updated) &&
     typeof doc?.name === 'string' &&
-    ['Classic', 'Modern'].includes(doc.template) &&
+    (doc.letter === undefined || validLetter(doc.letter)) &&
+    templates.includes(doc.template) &&
+    (doc.font === undefined || fonts.includes(doc.font)) &&
+    (doc.size === undefined || sizes.includes(doc.size)) &&
     (doc.compact === undefined || typeof doc.compact === 'boolean') &&
     Object.hasOwn(colors, doc.color) &&
     Array.isArray(doc.items) &&

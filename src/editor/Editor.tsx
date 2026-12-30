@@ -1,3 +1,8 @@
+import { LetterEditor } from './LetterEditor'
+import { LetterPaper } from '../templates/LetterPaper'
+import { newLetter } from '../resume/letter'
+import { Design } from './Design'
+import { Palette, Mail } from 'lucide-react'
 import { Checkup } from './Checkup'
 import { checkResume, addPeriod, type Finding } from '../resume/checkup'
 import { Discover } from '../routes/Discover'
@@ -38,6 +43,7 @@ import {
   type Draft,
   type Resume,
   type Kind,
+  templates,
   type Template,
 } from '../resume/model'
 import { save, Conflict } from '../storage/drafts'
@@ -54,21 +60,27 @@ export function Editor({ draft }: { draft: Draft }) {
   const index = doc.items.indexOf(item)
   // Unaccepted wording lives only in this editing session, outside the saved résumé.
   const [wording, setWording] = useState<Record<string, Wording>>({})
-  const [mode, setMode] = useState<'Edit' | 'Coach' | 'Fit' | 'Checkup' | 'PDF'>('Edit')
+  const [mode, setMode] = useState<'Edit' | 'Coach' | 'Fit' | 'Checkup' | 'PDF' | 'Design' | 'Letter'>(
+    'Edit',
+  )
   const [dismissed, dismiss] = useState<string[]>([])
   const [returnCheck, backToCheck] = useState(false)
   const job = draft.version?.job
   const checks = useMemo(() => checkResume(doc, job), [doc, job])
   const findings = checks.findings.filter((f) => f.blocking || !dismissed.includes(f.key))
+  const writing = mode === 'Letter'
+  const letter = doc.letter ?? newLetter(draft.version)
   const pdf = mode === 'PDF'
   const checking = mode === 'Checkup'
   function openMode(next: typeof mode) {
     showPreview(false)
-    if (next === 'Checkup' || next === 'PDF') backToCheck(false)
+    if (next === 'Checkup' || next === 'PDF' || next === 'Design' || next === 'Letter')
+      backToCheck(false)
     setMode(next)
     setMobile(next !== 'PDF')
     if (panel.current) panel.current.scrollTop = 0
-    if (matchMedia('(max-width:780px)').matches) window.scrollTo(0, 0)
+    if (next === 'Letter' || next === 'Design' || matchMedia('(max-width:780px)').matches)
+      window.scrollTo(0, 0)
   }
   const [discover, setDiscover] = useState(false)
   const [preview, showPreview] = useState(false)
@@ -183,8 +195,10 @@ export function Editor({ draft }: { draft: Draft }) {
   function undo(redo = false) {
     setHistory((h) => travel(h, redo))
   }
-  const ready = doc.items.some(hasData)
-  const problem = firstIssue(doc)
+  const ready = writing
+    ? [letter.opening, letter.body, letter.closing].some((v) => v.trim())
+    : doc.items.some(hasData)
+  const problem = firstIssue(writing ? { ...doc, items: [doc.items[0]] } : doc)
   function update(field: string, value: string, group?: string) {
     edit(
       {
@@ -197,8 +211,8 @@ export function Editor({ draft }: { draft: Draft }) {
     )
   }
   useEffect(() => {
-    document.title = (doc.name || 'Résumé') + ' · Cute Vitae'
-  }, [doc.name])
+    document.title = (doc.name || 'Résumé') + (writing ? ' · Cover letter' : '') + ' · Cute Vitae'
+  }, [doc.name, writing])
   if (discover)
     return (
       <Discover
@@ -252,7 +266,8 @@ export function Editor({ draft }: { draft: Draft }) {
             onClick={() => {
               if (pdf) setMode('Edit')
               showPreview(pdf ? false : !preview)
-              setMobile(false)
+              setMobile((writing || mode === 'Design') && preview)
+              window.scrollTo(0, 0)
             }}
           >
             {preview || pdf ? <ChevronLeft /> : <Eye />}
@@ -261,7 +276,7 @@ export function Editor({ draft }: { draft: Draft }) {
           <button
             className="primary"
             disabled={!ready || !!problem}
-            onClick={() => (pdf ? window.print() : openMode('PDF'))}
+            onClick={() => (pdf || writing ? window.print() : openMode('PDF'))}
           >
             <Download /> Export PDF
           </button>
@@ -270,7 +285,7 @@ export function Editor({ draft }: { draft: Draft }) {
       <div className="status">
         <div className="studioNav">
           <small className="studioLabel">
-            {draft.version ? 'Application version' : 'Master résumé'}
+            {writing ? 'Cover letter' : draft.version ? 'Application version' : 'Master résumé'}
           </small>
           {!preview && (
             <button
@@ -285,6 +300,16 @@ export function Editor({ draft }: { draft: Draft }) {
             </button>
           )}
           {!preview && (
+            <button
+              className="letterLink"
+              aria-pressed={writing}
+              onClick={() => openMode(writing ? 'Edit' : 'Letter')}
+            >
+              <Mail />
+              {writing ? 'Résumé' : 'Cover letter'}
+            </button>
+          )}
+          {!preview && !writing && (
             <button onClick={() => setDiscover(true)}>
               <Compass />
               Discover
@@ -329,7 +354,7 @@ export function Editor({ draft }: { draft: Draft }) {
       </div>
       <main>
         <section className="desk" aria-label="Résumé canvas">
-          {!preview && !pdf && (
+          {!preview && !pdf && !writing && (
             <div className="controls">
               <label>
                 <Plus /> Add section
@@ -369,9 +394,18 @@ export function Editor({ draft }: { draft: Draft }) {
                 value={doc.template}
                 onChange={(e) => edit({ ...doc, template: e.target.value as Template })}
               >
-                <option>Classic</option>
-                <option>Modern</option>
+                {templates.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
               </select>
+              <button
+                className="fitControl"
+                aria-pressed={mode === 'Design'}
+                onClick={() => openMode('Design')}
+              >
+                <Palette />
+                Design
+              </button>
               <div className="swatches">
                 {(Object.keys(colors) as (keyof typeof colors)[]).map((c) => (
                   <button
@@ -387,21 +421,38 @@ export function Editor({ draft }: { draft: Draft }) {
               </div>
             </div>
           )}
-          {preview && !ready && <p>Add some text to preview your résumé.</p>}
-          <Paper
-            doc={doc}
-            select={preview || pdf ? undefined : select}
-            review={
-              checking && !preview
-                ? { findings, open: (f) => act(f.action === 'period' ? { ...f, action: 'edit' } : f) }
-                : undefined
-            }
-            active={preview || pdf || checking ? undefined : item.id}
-          />
+          {preview && !ready && (
+            <p>
+              {writing
+                ? 'Write a paragraph to export your letter.'
+                : 'Add some text to preview your résumé.'}
+            </p>
+          )}
+          {writing && !preview && (
+            <div className="controls">
+              <button className="mobileOnly coachControl" onClick={() => openMode('Letter')}>
+                Edit letter
+              </button>
+            </div>
+          )}
+          {writing ? (
+            <LetterPaper doc={doc} letter={letter} />
+          ) : (
+            <Paper
+              doc={doc}
+              select={preview || pdf ? undefined : select}
+              review={
+                checking && !preview
+                  ? { findings, open: (f) => act(f.action === 'period' ? { ...f, action: 'edit' } : f) }
+                  : undefined
+              }
+              active={preview || pdf || checking || mode === 'Design' ? undefined : item.id}
+            />
+          )}
         </section>
         {!preview && (
           <aside ref={panel} className="panel">
-            {!pdf && (
+            {!pdf && !writing && (
               <div className="row">
                 <div className="studioModes" role="group" aria-label="Studio tools">
                   {(['Edit', 'Checkup', 'Coach', 'Fit'] as const).map((name, i) => {
@@ -433,7 +484,25 @@ export function Editor({ draft }: { draft: Draft }) {
                 Back to Checkup
               </button>
             )}
-            {checking || pdf ? (
+            {writing ? (
+              <LetterEditor
+                doc={doc}
+                version={draft.version}
+                letter={letter}
+                end={endGroup}
+                change={(field, value) =>
+                  edit({ ...doc, letter: { ...letter, [field]: value } }, 'letter-' + field)
+                }
+                back={() => openMode('Edit')}
+                preview={() => {
+                  showPreview(true)
+                  setMobile(false)
+                  window.scrollTo(0, 0)
+                }}
+              />
+            ) : mode === 'Design' ? (
+              <Design doc={doc} edit={edit} />
+            ) : checking || pdf ? (
               <Checkup
                 doc={doc}
                 pdf={pdf}
@@ -589,7 +658,7 @@ export function Editor({ draft }: { draft: Draft }) {
         )}
       </main>
       <section className="printOnly">
-        <Paper doc={doc} />
+        {writing ? <LetterPaper doc={doc} letter={letter} /> : <Paper doc={doc} />}
       </section>
     </div>
   )

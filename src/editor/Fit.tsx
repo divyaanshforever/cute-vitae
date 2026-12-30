@@ -61,8 +61,9 @@ export function Fit({ doc, edit }: { doc: Resume; edit: (doc: Resume) => void })
                 : 'Fit to one page'}
           </button>
           <div className="privateHint">
-            A4 estimate · 15 mm margins · 10.5 pt body text. Check the print preview at 100% scale for
-            final page breaks.
+            A4 estimate · 15 mm margins ·{' '}
+            {doc.size === 'Small' ? 9.5 : doc.size === 'Large' ? 11.5 : 10.5} pt body text. Check the
+            print preview at 100% scale for final page breaks.
           </div>
         </>
       )}

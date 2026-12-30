@@ -69,9 +69,11 @@ export function Paper({
   active,
   select,
   links = true,
+  children,
   review,
 }: {
   doc: Resume
+  children?: React.ReactNode
   links?: boolean
   review?: { findings: Finding[]; open: (f: Finding) => void }
   active?: string
@@ -81,6 +83,8 @@ export function Paper({
   return (
     <article
       className={'paper ' + doc.template + (doc.compact ? ' compact' : '')}
+      data-font={doc.font}
+      data-size={doc.size}
       style={{ '--accent': colors[doc.color] } as CSSProperties}
     >
       {rows.map((item, index) => {
@@ -199,6 +203,7 @@ export function Paper({
           </div>
         )
       })}
+      {children}
     </article>
   )
 }

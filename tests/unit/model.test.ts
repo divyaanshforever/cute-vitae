@@ -40,16 +40,16 @@ test('every line survives section mapping', () => {
   expect(doc.items[2].values.Highlights).toBe('One\nTwo')
   expect(doc.items[3].values.Skills).toBe('Type\nColor')
 })
-test('all supported field values survive both template layouts', async () => {
+test('all supported field values survive all template layouts', async () => {
   const { createElement } = await import('react')
   const { renderToStaticMarkup } = await import('react-dom/server')
   const { Paper } = await import('../../src/templates/Paper')
-  const { kinds, fields } = await import('../../src/resume/model')
+  const { kinds, fields, templates } = await import('../../src/resume/model')
   const doc = blank()
   doc.items = kinds.map((kind) =>
     entry(kind, Object.fromEntries(fields[kind].map((key, i) => [key, kind + i + 'Value']))),
   )
-  for (const template of ['Classic', 'Modern'] as const) {
+  for (const template of templates) {
     const html = renderToStaticMarkup(createElement(Paper, { doc: { ...doc, template } }))
     for (const item of doc.items)
       for (const value of Object.values(item.values)) expect(html.split(value)).toHaveLength(2)

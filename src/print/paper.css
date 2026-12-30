@@ -267,3 +267,106 @@
     display: grid;
   }
 }
+
+.paper.Editorial {
+  font-family: Georgia, serif;
+}
+.paper.Editorial .profile {
+  text-align: center;
+}
+.paper.Editorial .profile .job {
+  justify-content: center;
+}
+.paper.Editorial .profile .job b {
+  font:
+    normal 2.75em/1.12 Georgia,
+    serif;
+}
+.paper.Editorial .category {
+  text-align: center;
+  letter-spacing: 0.22em;
+  border-top: 3px double;
+}
+.paper.Editorial .subtitle {
+  font-style: italic;
+}
+.paper.Studio .profile {
+  border-left: 0.45em solid var(--accent);
+  padding-left: 1.25em;
+}
+.paper.Studio .category {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  border: 0;
+  padding-top: 0;
+  font: 750 1.2em var(--display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.paper.Studio .category::after {
+  content: '';
+  flex: 1;
+  border-top: 2px solid;
+  opacity: 0.35;
+}
+.paper.Studio .job span {
+  font-weight: 600;
+  color: var(--accent);
+}
+.paper[data-font='Sans'] {
+  --face: 'DM Sans Variable', sans-serif;
+}
+.paper[data-font='Serif'] {
+  --face: Georgia, serif;
+}
+.paper[data-font='Humanist'] {
+  --face: var(--display);
+}
+.paper:is([data-font='Sans'], [data-font='Serif'], [data-font='Humanist']),
+.paper:is([data-font='Sans'], [data-font='Serif'], [data-font='Humanist'])
+  :is(.profile .job b, .category) {
+  font-family: var(--face);
+}
+.paper[data-size='Small'] {
+  font-size: 12.67px;
+}
+.paper[data-size='Large'] {
+  font-size: 15.33px;
+}
+:is(.printOnly, .printProbe) .paper[data-size='Small'] {
+  font-size: 9.5pt;
+}
+:is(.printOnly, .printProbe) .paper[data-size='Large'] {
+  font-size: 11.5pt;
+}
+.paper .letterCopy {
+  margin-top: 2em;
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+.paper.compact .letterCopy {
+  margin-top: 1em;
+  line-height: 1.4;
+}
+.paper .letterCopy p {
+  margin: 1.15em 0;
+  color: inherit;
+  font: inherit;
+  orphans: 3;
+  widows: 3;
+}
+.paper.compact .letterCopy p {
+  margin: 0.75em 0;
+}
+.letterDate {
+  text-align: right;
+  margin-bottom: 1.2em;
+}
+.letterCopy .signature {
+  break-inside: avoid;
+}
+.letterCopy strong {
+  display: block;
+  color: var(--accent);
+}

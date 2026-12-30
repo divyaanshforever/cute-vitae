@@ -32,7 +32,8 @@ Choose **Tailor** on a version with a job listing. Review each skill, move an ex
 - **Start fresh, import a résumé or browse templates.** Template examples open as empty drafts so sample details stay out of your PDF.
 - **Discover experience** turns activities like tutoring, club events and volunteering into résumé entries. Choose **Discover** in Studio to add to an existing draft. Review the wording, dates and optional skills before saving.
 - **Select a section** to edit it alongside the live document. On a phone, tap **Done** to return to the page.
-- **Reorder entries and undo changes.** Switch between the single-column Classic layout and the two-column Modern layout without retyping your content.
+- **Choose Design** to try Classic, Modern, Editorial or Studio. Adjust the typeface, text size, accent and spacing. Check the A4 page fit after changing the layout.
+- **Choose Cover letter** to write a matching letter. Start from an application version to prefill the role and company. Insert an example from your résumé, edit it and choose **Preview letter**. **Export PDF** prints the letter separately. Return to the résumé to export it. Letters save locally with their draft and new versions start with a fresh letter.
 - **Open Checkup** to review numbered notes on the page. Select a note to edit its field or open the exact line in Writing Coach. Invalid fields need a fix before export. Writing, date overlap and page length suggestions are optional. Dismissed suggestions reset when you leave Studio.
 - **Open Versions** next to a draft or in Studio to make an independent copy for an application. Compare it with the current master or another version, rename it, or duplicate it. Each copy saves in this browser. Editing a master leaves existing versions unchanged.
 

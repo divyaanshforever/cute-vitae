@@ -2,6 +2,8 @@ import { fields, type Draft, type Resume } from './model'
 
 export function copyVersion(source: Draft, name: string, company: string, role: string): Draft {
   const doc = structuredClone(source.doc)
+  // Avoid addressing a new application to a previous employer.
+  delete doc.letter
   doc.name =
     name.trim() ||
     [role.trim(), company.trim()].filter(Boolean).join(' · ') ||
@@ -26,6 +28,8 @@ export function differences(base: Resume, copy: Resume) {
     if (before !== after) changes.push({ label, before, after })
   }
   compare('Template', base.template, copy.template)
+  compare('Typeface', base.font ?? 'Default', copy.font ?? 'Default')
+  compare('Text size', base.size ?? 'Standard', copy.size ?? 'Standard')
   compare('Accent', base.color, copy.color)
   compare('Spacing', base.compact ? 'Compact' : 'Regular', copy.compact ? 'Compact' : 'Regular')
   const left = new Map(base.items.map((i) => [i.id, i]))
